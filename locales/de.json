@@ -1,48 +1,35 @@
 {
   "settings": {
     "menu": {
-      "settings": "Einstellungen",
-      "flows": "Flows",
       "overview": "Übersicht",
-      "filters": "Filter",
-      "variable_per_flow": "Flows mit Variablen",
-      "logic_flow_map": "Logik in Flows"
+      "results": "Ergebnisse",
+      "variables": "Variablen",
+      "settings": "Einstellungen"
     },
-     "notifications": {
-      "title": "Benachrichtigungseinstellungen",
-      "setting": "Einstellung",
-      "enable_check": "Überprüfung",
-      "enable_notification": "Benachrichtigung",
-      "broken": "Kaputte aktivierte Flows",
-      "broken_disabled": "Kaputte deaktivierte Flows",
-      "disabled": "Deaktivierte Flows",
-      "broken_variable": "Flows mit beschädigten Variablen",
-      "broken_schedules": "Beschädigte Zeitpläne",
-      "unused_flows": "Ungenutzte Flows",
-      "unused_logic": "Ungenutzte Logik-Variablen",
-      "fixed": "Flow repariert",
-      "fixed_logic": "Variable repariert"
+    "checks": {
+      "title": "Prüfungen",
+      "description": "Wähle, was geprüft wird und wann du eine Benachrichtigung in deiner Timeline erhältst.",
+      "check": "Prüfen",
+      "notification": "Meldung",
+      "off": "Aus",
+      "fixed": "Ein Flow ist repariert",
+      "fixed_logic": "Eine Variable ist repariert"
     },
     "interval": {
-      "title": "Intervalleinstellungen",
-      "interval_enabled": "Automatische Flow-Kontrolle",
-      "check_on_startup": "Flow-Kontrolle beim Start der App ausführen.",
-      "interval_flows": "Flow-Intervall (Minuten)",
-      "interval_variables": "Variablen-Intervall (Minuten)"
+      "title": "Automatische Prüfung",
+      "interval_enabled": "Automatisch prüfen",
+      "interval_flows": "Prüfen alle (Minuten)",
+      "hint": "Beschädigte Variablen und ungenutzte Logik-Variablen werden alle __count__ Minuten geprüft."
     },
     "general": {
-      "title": "Allgemeine Einstellungen",
-      "ctrl_click": "CTRL/CMD + Klicken zum Öffnen des Flows",
-      "saving": "Speichern...",
-      "saved": "Gespeichert.",
-      "clear_and_saved": "Bereinigt und gespeichert.",
+      "load_error": "Die Einstellungen konnten nicht geladen werden.",
+      "unsaved": "Es gibt nicht gespeicherte Änderungen",
+      "discard": "Verwerfen",
       "save": "Speichern",
-      "default_settings": "Einstellungen zurücksetzen",
-      "none": "-- Keine --"
+      "saved": "Gespeichert",
+      "none": "Keine"
     },
     "flows": {
-      "overview": "Übersicht",
-      "amount": "Anzahl",
       "broken": "Beschädigte aktivierte Flows",
       "broken_disabled": "Beschädigte deaktivierte Flows",
       "disabled": "Deaktivierte Flows",
@@ -50,8 +37,7 @@
       "broken_schedules": "Beschädigte Zeitpläne",
       "unused_flows": "Ungenutzte Flows",
       "unused_flows_description": "Ungenutzte Flows oder Flows mit einem 'Dieser Flow wurde gestartet'-Trigger",
-      "unused_logic": "Ungenutzte Logik-Variablen",
-      "unused_logic_description": "Überblick über ungenutzte Logik-Variablen"
+      "unused_logic": "Ungenutzte Logik-Variablen"
     },
     "all": {
       "flows": "Alle Flows",
@@ -65,18 +51,27 @@
       "variables_screensavers": "-- Screensaver Variablen"
     },
     "filtered_folders": {
-      "title": "Ordnerfilter",
-      "description": "Ausgewählte Ordner werden bei der Prüfung ausgeschlossen"
+      "title": "Ausgeschlossene Ordner",
+      "description": "Flows in diesen Ordnern werden nicht geprüft.",
+      "empty": "Die Ordner erscheinen hier nach der ersten Prüfung."
     },
-    "logic_flow_map": {
-      "description": "Überblick über die Verwendung von Logikvariablen in Flows",
-      "list_string": "Logische Flow-Karte (String)",
-      "list_number": "Logische Flow-Karte (Nummer)",
-      "list_boolean": "Logische Flow-Karte (Boolean)"
+    "variables": {
+      "per_variable": "Pro Variable",
+      "per_flow": "Pro Flow",
+      "search": "Variable oder Flow suchen",
+      "no_results": "Nichts gefunden",
+      "empty": "Die Variablen erscheinen hier nach der ersten Variablenprüfung.",
+      "open_flow": "Flow öffnen",
+      "flows_one": "1 Flow",
+      "flows_other": "__count__ Flows",
+      "variables_one": "1 Variable",
+      "variables_other": "__count__ Variablen"
     },
-    "variable_per_flow": {
-      "title": "Flows mit Variablen",
-      "description": "Überblick über logische Variablen, die pro Flow verwendet werden"
+    "reset": {
+      "title": "Einstellungen zurücksetzen",
+      "description": "Setzt alles auf die Standardwerte zurück und löscht die Ergebnisse.",
+      "confirm": "Möchtest du wirklich alle Einstellungen zurücksetzen und die Ergebnisse löschen?",
+      "done": "Die Einstellungen wurden zurückgesetzt"
     }
   },
   "widgets": {
