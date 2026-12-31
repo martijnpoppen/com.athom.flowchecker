@@ -78,5 +78,17 @@
       "title": "Flows med Variabler",
       "description": "Översikt över logiska variabler som används per flow"
     }
+  },
+  "widgets": {
+    "all_good": "Allt fungerar",
+    "problem": "problem",
+    "problems": "problem",
+    "nothing_to_clean": "Inget att rensa",
+    "more": "till",
+    "last_check": "Senaste kontroll",
+    "never_checked": "Inte kontrollerat än",
+    "check_now": "Kontrollera nu",
+    "checking": "Kontrollerar...",
+    "error": "Resultaten kunde inte laddas"
   }
 }

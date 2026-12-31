@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="./list.css">
+</head>
+
+<body class="homey-widget-full problems">
+    <div id="list"></div>
+
+    <script src="./list.js"></script>
+    <script>
+        function onHomeyReady (Homey) {
+            initList(Homey, [
+                { key: "BROKEN", setting: "showBrokenFlows", title: "settings.flows.broken", type: "flow" },
+                { key: "BROKEN_DISABLED", setting: "showBrokenDisabledFlows", title: "settings.flows.broken_disabled", type: "flow" },
+                { key: "BROKEN_VARIABLE", setting: "showBrokenVariables", title: "settings.flows.broken_variable", type: "flow" },
+                { key: "BROKEN_SCHEDULES", setting: "showBrokenSchedules", title: "settings.flows.broken_schedules", type: "schedule" }
+            ], "widgets.all_good");
+        }
+    </script>
+</body>
+
+</html>

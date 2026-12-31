@@ -78,5 +78,17 @@
       "title": "Flows mit Variablen",
       "description": "Überblick über logische Variablen, die pro Flow verwendet werden"
     }
+  },
+  "widgets": {
+    "all_good": "Alles funktioniert",
+    "problem": "Problem",
+    "problems": "Probleme",
+    "nothing_to_clean": "Nichts aufzuräumen",
+    "more": "weitere",
+    "last_check": "Letzte Prüfung",
+    "never_checked": "Noch nicht geprüft",
+    "check_now": "Jetzt prüfen",
+    "checking": "Wird geprüft...",
+    "error": "Ergebnisse konnten nicht geladen werden"
   }
 }

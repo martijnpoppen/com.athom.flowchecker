@@ -12,6 +12,9 @@ const externalAppKeyBL = "net.i-dev.betterlogic";
 const externalAppKeyFU = "com.flow.utilities";
 const externalAppKeyHS = "com.athom.homeyscript";
 
+// Categories the widgets can show
+const WIDGET_KEYS = ["BROKEN", "BROKEN_DISABLED", "BROKEN_VARIABLE", "BROKEN_SCHEDULES", "DISABLED", "UNUSED_FLOWS", "UNUSED_LOGIC"];
+
 const FORCE_LOGGING = false;
 const FORCE_FLOW = false;
 const HP23_CHECK = true;
@@ -401,6 +404,13 @@ class App extends Homey.App {
       }
 
       if (!initial || appSettings.CHECK_ON_STARTUP || FORCE_LOGGING) {
+        // The running check already covers this interval
+        if (this._isChecking && !force) {
+          this.interval = this.interval + appSettings.INTERVAL_FLOWS;
+          return;
+        }
+
+        this._isChecking = true;
         this.log(`[findFlowDefects] - Starting flow defect check | initial: ${initial} | force: ${force} | interval: ${this.interval}`);
 
         await this.setApiData();
@@ -421,6 +431,12 @@ class App extends Homey.App {
           this.log(`[findFlowDefects] BROKEN_VARIABLE - this.interval: ${this.interval} | force: ${force}`);
           await this.logicChecks();
         }
+
+        if (!this.failedCalls.has("FLOWS")) {
+          await this.updateSettings({ LAST_CHECK: Date.now() }, false);
+        }
+
+        this.finishCheck();
       }
 
       if (initial && appSettings.INTERVAL_ENABLED) {
@@ -432,7 +448,44 @@ class App extends Homey.App {
       if (!force) this.interval = this.interval + appSettings.INTERVAL_FLOWS;
     } catch (error) {
       this.error(error);
+      this.finishCheck();
     }
+  }
+
+  // Tell the widgets that there are new results
+  async finishCheck() {
+    this._isChecking = false;
+
+    try {
+      await this.homey.api.realtime("check_finished", null);
+    } catch (error) {
+      this.error("[finishCheck]", error);
+    }
+  }
+
+  // -------------------- WIDGETS ----------------------
+
+  // Starts a check without waiting for it, a check can take longer than a widget may wait
+  startCheck() {
+    if (!this._isChecking) {
+      this._isChecking = true;
+      this.findFlowDefects(false, true);
+    }
+
+    return this.getWidgetData();
+  }
+
+  getWidgetData() {
+    const appSettings = this.homey.settings.get(_settingsKey) || {};
+    const results = {};
+
+    for (const key of WIDGET_KEYS) {
+      // A flow can be listed more than once, e.g. with several broken variables
+      const items = new Map((appSettings[key] || []).map((item) => [item.id, item]));
+      results[key] = [...items.values()].map(({ id, name, folder, advanced, logicMessage }) => ({ id, name, folder, advanced, reason: logicMessage }));
+    }
+
+    return { results, homeyId: appSettings.HOMEY_ID, lastCheck: appSettings.LAST_CHECK || null, isChecking: !!this._isChecking };
   }
 
   async logicChecks() {

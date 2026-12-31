@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <style>
+        #check {
+            display: block;
+            box-sizing: border-box;
+            width: 100%;
+            height: 44px;
+            border: 0;
+            border-radius: var(--homey-border-radius-small);
+            background-color: var(--homey-color-blue);
+            color: var(--homey-text-color-white);
+            font-family: inherit;
+            font-size: var(--homey-font-size-default);
+            font-weight: var(--homey-font-weight-medium);
+            cursor: pointer;
+        }
+
+        #check:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+
+        #last-check {
+            margin-top: var(--homey-su-2);
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body class="homey-widget">
+    <button id="check" type="button"></button>
+    <div id="last-check" class="homey-text-small-light"></div>
+
+    <script>
+        const POLL_INTERVAL = 5000;
+
+        function onHomeyReady (Homey) {
+            const button = document.getElementById("check");
+            const text = document.getElementById("last-check");
+            let pollTimer = null;
+
+            function render ({ isChecking, lastCheck }) {
+                button.disabled = isChecking;
+                button.textContent = Homey.__(isChecking ? "widgets.checking" : "widgets.check_now");
+                text.textContent = lastCheck ? `${Homey.__("widgets.last_check")}: ${new Date(lastCheck).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}` : Homey.__("widgets.never_checked");
+
+                // Fallback for when the event is missed, e.g. because the app restarted
+                clearTimeout(pollTimer);
+                if (isChecking) pollTimer = setTimeout(() => load("GET"), POLL_INTERVAL);
+            }
+
+            function load (method) {
+                return Homey.api(method, "/", method === "POST" ? {} : undefined)
+                    .then(render)
+                    .catch((error) => {
+                        console.error(error);
+                        clearTimeout(pollTimer);
+                        button.disabled = false;
+                        button.textContent = Homey.__("widgets.check_now");
+                        text.textContent = Homey.__("widgets.error");
+                    });
+            }
+
+            button.addEventListener("click", () => {
+                Homey.hapticFeedback();
+                button.disabled = true;
+                load("POST");
+            });
+
+            Homey.on("check_finished", () => load("GET"));
+            load("GET").then(() => Homey.ready({ height: 104 }));
+        }
+    </script>
+</body>
+
+</html>

@@ -79,5 +79,17 @@
       "title": "Flows with Variables",
       "description": "Overview of Logic variables used per flow"
     }
+  },
+  "widgets": {
+    "all_good": "Everything works",
+    "problem": "problem",
+    "problems": "problems",
+    "nothing_to_clean": "Nothing to clean up",
+    "more": "more",
+    "last_check": "Last check",
+    "never_checked": "Not checked yet",
+    "check_now": "Check now",
+    "checking": "Checking...",
+    "error": "Could not load the results"
   }
 }

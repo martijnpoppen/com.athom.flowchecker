@@ -1,0 +1,86 @@
+{
+  "name": {
+    "en": "FlowChecker Cleanup",
+    "nl": "FlowChecker Opruimen",
+    "de": "FlowChecker Aufräumen",
+    "sv": "FlowChecker Rensa"
+  },
+  "settings": [
+    {
+      "id": "showUnusedFlows",
+      "type": "checkbox",
+      "value": true,
+      "title": {
+        "en": "Show unused flows",
+        "nl": "Toon ongebruikte flows",
+        "de": "Unbenutzte Flows anzeigen",
+        "fr": "Afficher les flows inutilisés",
+        "it": "Mostra flussi non utilizzati",
+        "sv": "Visa oanvända flöden",
+        "no": "Vis ubrukte flows",
+        "es": "Mostrar flujos no utilizados",
+        "da": "Vis ubrugte flows",
+        "ru": "Показать неиспользуемые потоки",
+        "pl": "Pokaż nieużywane przepływy",
+        "ko": "사용되지 않는 플로우 표시"
+      }
+    },
+    {
+      "id": "showUnusedLogicVariables",
+      "type": "checkbox",
+      "value": true,
+      "title": {
+        "en": "Show unused logic variables",
+        "nl": "Toon ongebruikte logische variabelen",
+        "de": "Unbenutzte Logikvariablen anzeigen",
+        "fr": "Afficher les variables logiques inutilisées",
+        "it": "Mostra variabili logiche non utilizzate",
+        "sv": "Visa oanvända logiska variabler",
+        "no": "Vis ubrukte logiske variabler",
+        "es": "Mostrar variables lógicas no utilizadas",
+        "da": "Vis ubrugte logiske variabler",
+        "ru": "Показать неиспользуемые логические переменные",
+        "pl": "Pokaż nieużywane zmienne logiczne",
+        "ko": "사용되지 않는 논리 변수 표시"
+      }
+    },
+    {
+      "id": "showDisabledFlows",
+      "type": "checkbox",
+      "value": true,
+      "title": {
+        "en": "Show disabled flows",
+        "nl": "Toon uitgeschakelde flows",
+        "de": "Deaktivierte Flows anzeigen",
+        "fr": "Afficher les flows désactivés",
+        "it": "Mostra flussi disabilitati",
+        "sv": "Visa inaktiverade flöden",
+        "no": "Vis deaktiverte flows",
+        "es": "Mostrar flujos deshabilitados",
+        "da": "Vis deaktiverede flows",
+        "ru": "Показать отключенные потоки",
+        "pl": "Pokaż wyłączone przepływy",
+        "ko": "비활성화된 플로우 표시"
+      }
+    },
+    {
+      "id": "maxItems",
+      "type": "number",
+      "value": 5,
+      "min": 1,
+      "max": 50,
+      "title": {
+        "en": "Maximum items per category",
+        "nl": "Maximaal aantal items per categorie",
+        "de": "Maximale Anzahl pro Kategorie",
+        "sv": "Max antal per kategori"
+      }
+    }
+  ],
+  "api": {
+    "getData": {
+      "method": "GET",
+      "path": "/"
+    }
+  }
+}

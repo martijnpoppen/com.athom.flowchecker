@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <style>
+        body {
+            display: flex;
+            align-items: center;
+            gap: var(--homey-su-3);
+            box-sizing: border-box;
+            height: 76px;
+        }
+
+        #dot {
+            flex: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: var(--homey-text-color-light);
+        }
+
+        .good #dot {
+            background-color: var(--homey-color-success);
+        }
+
+        .bad #dot {
+            background-color: var(--homey-color-danger);
+        }
+
+        #text {
+            min-width: 0;
+        }
+    </style>
+</head>
+
+<body class="homey-widget">
+    <div id="dot"></div>
+    <div id="text">
+        <div id="status" class="homey-text-medium"></div>
+        <div id="last-check" class="homey-text-small-light"></div>
+    </div>
+
+    <script>
+        const CATEGORIES = {
+            showBrokenFlows: "BROKEN",
+            showBrokenDisabledFlows: "BROKEN_DISABLED",
+            showBrokenVariables: "BROKEN_VARIABLE",
+            showBrokenSchedules: "BROKEN_SCHEDULES"
+        };
+
+        function onHomeyReady (Homey) {
+            const settings = Homey.getSettings();
+            const keys = Object.keys(CATEGORIES).filter((id) => settings[id] !== false).map((id) => CATEGORIES[id]);
+
+            function show (state, status, lastCheck) {
+                document.body.classList.remove("good", "bad");
+                if (state) document.body.classList.add(state);
+                document.getElementById("status").textContent = status;
+                document.getElementById("last-check").textContent = lastCheck;
+            }
+
+            function render ({ results, lastCheck }) {
+                // A flow with several problems counts once
+                const amount = new Set(keys.flatMap((key) => results[key].map((item) => item.id))).size;
+                const checked = lastCheck ? `${Homey.__("widgets.last_check")}: ${new Date(lastCheck).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}` : "";
+
+                if (amount) show("bad", `${amount} ${Homey.__(amount === 1 ? "widgets.problem" : "widgets.problems")}`, checked);
+                else if (lastCheck) show("good", Homey.__("widgets.all_good"), checked);
+                else show(null, Homey.__("widgets.never_checked"), "");
+            }
+
+            function refresh () {
+                return Homey.api("GET", "/", undefined)
+                    .then(render)
+                    .catch((error) => {
+                        console.error(error);
+                        show(null, Homey.__("widgets.error"), "");
+                    });
+            }
+
+            Homey.on("check_finished", refresh);
+            refresh().then(() => Homey.ready({ height: 76 }));
+        }
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="./list.css">
+</head>
+
+<body class="homey-widget-full cleanup">
+    <div id="list"></div>
+
+    <script src="./list.js"></script>
+    <script>
+        function onHomeyReady (Homey) {
+            initList(Homey, [
+                { key: "UNUSED_FLOWS", setting: "showUnusedFlows", title: "settings.flows.unused_flows", type: "flow" },
+                { key: "UNUSED_LOGIC", setting: "showUnusedLogicVariables", title: "settings.flows.unused_logic", type: "logic" },
+                { key: "DISABLED", setting: "showDisabledFlows", title: "settings.flows.disabled", type: "flow" }
+            ], "widgets.nothing_to_clean");
+        }
+    </script>
+</body>
+
+</html>

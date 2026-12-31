@@ -78,5 +78,17 @@
       "title": "Flows met Variabelen",
       "description": "Overzicht van logische variabelen die per flow worden gebruikt"
     }
+  },
+  "widgets": {
+    "all_good": "Alles werkt",
+    "problem": "probleem",
+    "problems": "problemen",
+    "nothing_to_clean": "Niets om op te ruimen",
+    "more": "meer",
+    "last_check": "Laatste check",
+    "never_checked": "Nog niet gecheckt",
+    "check_now": "Nu checken",
+    "checking": "Bezig met checken...",
+    "error": "Resultaten konden niet worden geladen"
   }
 }
