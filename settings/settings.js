@@ -150,6 +150,7 @@ function onHomeyReady(Homey) {
     document.querySelectorAll(".fc-page").forEach((page) => (page.hidden = page.id !== id));
     document.querySelectorAll("#tabs button").forEach((tab) => tab.setAttribute("aria-current", tab.dataset.tab === id));
     window.scrollTo(0, 0);
+    document.body.scrollTop = 0;
   }
 
   function getLastCheck() {
