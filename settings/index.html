@@ -10,86 +10,90 @@
 </head>
 
 <body>
-    <nav class="fc-tabs" id="tabs">
-        <button type="button" data-tab="overview" data-i18n="settings.menu.overview"></button>
-        <button type="button" data-tab="results" data-i18n="settings.menu.results"></button>
-        <button type="button" data-tab="variables" data-i18n="settings.menu.variables"></button>
-        <button type="button" data-tab="settings" data-i18n="settings.menu.settings"></button>
-    </nav>
+    <div id="fc">
+        <header class="fc-header">
+            <nav class="fc-tabs" id="tabs">
+                <button type="button" data-tab="overview" data-i18n="settings.menu.overview"></button>
+                <button type="button" data-tab="results" data-i18n="settings.menu.results"></button>
+                <button type="button" data-tab="variables" data-i18n="settings.menu.variables"></button>
+                <button type="button" data-tab="settings" data-i18n="settings.menu.settings"></button>
+            </nav>
+        </header>
 
-    <main>
-        <section class="fc-page" id="overview">
-            <div class="fc-card fc-hero">
-                <span class="fc-badge fc-badge-large" id="hero_badge"></span>
-                <div class="fc-who">
-                    <div class="fc-title" id="hero_title"></div>
-                    <div class="fc-sub" id="hero_sub"></div>
+        <main>
+            <section class="fc-page" id="overview">
+                <div class="fc-card fc-hero">
+                    <span class="fc-badge fc-badge-large" id="hero_badge"></span>
+                    <div class="fc-who">
+                        <div class="fc-title" id="hero_title"></div>
+                        <div class="fc-sub" id="hero_sub"></div>
+                    </div>
+                    <button type="button" class="fc-button" id="check_now" data-i18n="widgets.check_now"></button>
                 </div>
-                <button type="button" class="fc-button" id="check_now" data-i18n="widgets.check_now"></button>
-            </div>
-            <div class="fc-card" id="overview_results"></div>
-            <div class="fc-card" id="overview_totals"></div>
-        </section>
+                <div class="fc-card" id="overview_results"></div>
+                <div class="fc-card" id="overview_totals"></div>
+            </section>
 
-        <section class="fc-page" id="results" hidden></section>
+            <section class="fc-page" id="results" hidden></section>
 
-        <section class="fc-page" id="variables" hidden>
-            <div class="fc-segment" id="variables_view">
-                <button type="button" data-view="variable" data-i18n="settings.variables.per_variable"></button>
-                <button type="button" data-view="flow" data-i18n="settings.variables.per_flow"></button>
-            </div>
-            <input type="search" class="fc-input fc-search" id="search" autocomplete="off">
-            <div class="fc-sections" id="variables_list"></div>
-        </section>
-
-        <section class="fc-page" id="settings" hidden>
-            <div class="fc-card">
-                <h2 data-i18n="settings.checks.title"></h2>
-                <p data-i18n="settings.checks.description"></p>
-                <div class="fc-row fc-head">
-                    <span class="fc-who"></span>
-                    <span class="fc-column" data-i18n="settings.checks.check"></span>
-                    <span class="fc-column" data-i18n="settings.checks.notification"></span>
+            <section class="fc-page" id="variables" hidden>
+                <div class="fc-segment" id="variables_view">
+                    <button type="button" data-view="variable" data-i18n="settings.variables.per_variable"></button>
+                    <button type="button" data-view="flow" data-i18n="settings.variables.per_flow"></button>
                 </div>
-                <div id="checks"></div>
-            </div>
+                <input type="search" class="fc-input fc-search" id="search" autocomplete="off">
+                <div class="fc-sections" id="variables_list"></div>
+            </section>
 
-            <div class="fc-card">
-                <h2 data-i18n="settings.interval.title"></h2>
-                <label class="fc-row">
-                    <span class="fc-who" data-i18n="settings.interval.interval_enabled"></span>
-                    <input type="checkbox" class="fc-switch" id="interval_enabled">
-                </label>
-                <label class="fc-row" id="interval_row">
-                    <span class="fc-who">
-                        <span data-i18n="settings.interval.interval_flows"></span>
-                        <span class="fc-sub" id="interval_hint"></span>
-                    </span>
-                    <input type="number" class="fc-input fc-number" id="interval_flows" min="3" step="1" inputmode="numeric">
-                </label>
-            </div>
+            <section class="fc-page" id="settings" hidden>
+                <div class="fc-card">
+                    <h2 data-i18n="settings.checks.title"></h2>
+                    <p data-i18n="settings.checks.description"></p>
+                    <div class="fc-row fc-head">
+                        <span class="fc-who"></span>
+                        <span class="fc-column" data-i18n="settings.checks.check"></span>
+                        <span class="fc-column" data-i18n="settings.checks.notification"></span>
+                    </div>
+                    <div id="checks"></div>
+                </div>
 
-            <div class="fc-card">
-                <h2 data-i18n="settings.filtered_folders.title"></h2>
-                <p data-i18n="settings.filtered_folders.description"></p>
-                <div id="folders"></div>
-            </div>
+                <div class="fc-card">
+                    <h2 data-i18n="settings.interval.title"></h2>
+                    <label class="fc-row">
+                        <span class="fc-who" data-i18n="settings.interval.interval_enabled"></span>
+                        <input type="checkbox" class="fc-switch" id="interval_enabled">
+                    </label>
+                    <label class="fc-row" id="interval_row">
+                        <span class="fc-who">
+                            <span data-i18n="settings.interval.interval_flows"></span>
+                            <span class="fc-sub" id="interval_hint"></span>
+                        </span>
+                        <input type="number" class="fc-input fc-number" id="interval_flows" min="3" step="1" inputmode="numeric">
+                    </label>
+                </div>
 
-            <div class="fc-card">
-                <h2 data-i18n="settings.reset.title"></h2>
-                <p data-i18n="settings.reset.description"></p>
-                <button type="button" class="fc-button fc-danger" id="reset" data-i18n="settings.reset.title"></button>
-            </div>
-        </section>
-    </main>
+                <div class="fc-card">
+                    <h2 data-i18n="settings.filtered_folders.title"></h2>
+                    <p data-i18n="settings.filtered_folders.description"></p>
+                    <div id="folders"></div>
+                </div>
 
-    <div class="fc-bar" id="save_bar" hidden>
-        <span class="fc-who" data-i18n="settings.general.unsaved"></span>
-        <button type="button" class="fc-button" id="discard" data-i18n="settings.general.discard"></button>
-        <button type="button" class="fc-button fc-primary" id="save" data-i18n="settings.general.save"></button>
+                <div class="fc-card">
+                    <h2 data-i18n="settings.reset.title"></h2>
+                    <p data-i18n="settings.reset.description"></p>
+                    <button type="button" class="fc-button fc-danger" id="reset" data-i18n="settings.reset.title"></button>
+                </div>
+            </section>
+        </main>
+
+        <div class="fc-bar" id="save_bar" hidden>
+            <span class="fc-who" data-i18n="settings.general.unsaved"></span>
+            <button type="button" class="fc-button" id="discard" data-i18n="settings.general.discard"></button>
+            <button type="button" class="fc-button fc-primary" id="save" data-i18n="settings.general.save"></button>
+        </div>
+
+        <div class="fc-bar" id="toast" role="status" hidden></div>
     </div>
-
-    <div class="fc-bar" id="toast" role="status" hidden></div>
 
     <script src="./settings.js"></script>
 </body>

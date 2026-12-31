@@ -1,5 +1,8 @@
-/* Same look as the widgets */
+/* Same look as the widgets.
+   Homey adds its own styles for buttons, labels and inputs to this page. The #fc in front of
+   everything makes sure that these styles win. In dark mode the web app inverts the whole page. */
 :root {
+  --page: var(--homey-background-color, var(--homey-color-white, #fff));
   --fg: var(--homey-text-color, #16161d);
   --muted: var(--homey-text-color-light, #75757f);
   --surface: rgba(127, 127, 127, 0.12);
@@ -9,13 +12,17 @@
   --bad: #e0453a;
 }
 
-* {
+#fc * {
   box-sizing: border-box;
 }
 
 body {
-  margin: 0;
-  padding: 16px 16px 96px;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+#fc {
+  padding: 0 16px 96px;
   color: var(--fg);
   font-family: var(--homey-font-family, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif);
   font-size: 14px;
@@ -23,56 +30,72 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-[hidden] {
+#fc [hidden] {
   display: none !important;
 }
 
-button,
-input {
-  margin: 0;
-  color: inherit;
-  font: inherit;
+/* Removes the styles of Homey */
+#fc button,
+#fc input,
+#fc label,
+#fc summary,
+#fc h2,
+#fc p,
+#fc a {
+  all: unset;
+  box-sizing: border-box;
 }
 
-button {
-  border: 0;
-  background: none;
-  text-align: inherit;
+#fc button::before,
+#fc button::after,
+#fc input::before,
+#fc label::before,
+#fc label::after,
+#fc summary::before {
+  content: none;
+}
+
+#fc h2,
+#fc p {
+  display: block;
+}
+
+#fc button {
   cursor: pointer;
 }
 
-button:disabled,
-input:disabled {
+#fc button:disabled,
+#fc input:disabled {
   opacity: 0.4;
   cursor: default;
 }
 
-:focus-visible {
+#fc :focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
 
-h2 {
+#fc h2 {
   margin: 8px 0 4px;
   font-size: 15px;
   font-weight: 600;
 }
 
-p {
+#fc p {
   margin: 0 0 8px;
   color: var(--muted);
   font-size: 13px;
   line-height: 18px;
 }
 
-.fc-tone-ok { --tone: var(--ok); }
-.fc-tone-warn { --tone: var(--warn); }
-.fc-tone-bad { --tone: var(--bad); }
-.fc-tone-accent { --tone: var(--fg); }
+#fc .fc-tone-ok { --tone: var(--ok); }
+#fc .fc-tone-warn { --tone: var(--warn); }
+#fc .fc-tone-bad { --tone: var(--bad); }
+#fc .fc-tone-accent { --tone: var(--fg); }
 
 /* Navigation */
-.fc-tabs,
-.fc-segment {
+#fc .fc-tabs,
+#fc .fc-segment {
   display: flex;
   gap: 4px;
   padding: 4px;
@@ -80,12 +103,18 @@ p {
   background: var(--surface);
 }
 
-.fc-tabs {
-  margin-bottom: 16px;
+/* Stays in view while scrolling */
+#fc .fc-header {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0 -16px;
+  padding: 12px 16px;
+  background: var(--page);
 }
 
-.fc-tabs button,
-.fc-segment button {
+#fc .fc-tabs button,
+#fc .fc-segment button {
   flex: 1 1 auto;
   min-width: 0;
   overflow: hidden;
@@ -99,39 +128,35 @@ p {
   white-space: nowrap;
 }
 
-.fc-tabs button[aria-current="true"],
-.fc-segment button[aria-current="true"] {
+#fc .fc-tabs button[aria-current="true"],
+#fc .fc-segment button[aria-current="true"] {
   background: var(--fg);
-  color: #fff;
+  color: var(--page);
 }
 
-.homey-dark-mode .fc-tabs button[aria-current="true"],
-.homey-dark-mode .fc-segment button[aria-current="true"] {
-  color: #16161d;
-}
-
-.fc-page,
-.fc-sections {
+#fc .fc-page,
+#fc .fc-sections {
   display: flex;
   flex-direction: column;
   gap: 12px;
 }
 
 /* Cards and rows */
-.fc-card {
+#fc .fc-card {
   padding: 8px 14px;
   border: 1px solid var(--border);
   border-radius: 14px;
+  scroll-margin-top: 76px;
 }
 
-.fc-hero {
+#fc .fc-hero {
   display: flex;
   align-items: center;
   gap: 12px;
   padding: 14px;
 }
 
-.fc-row {
+#fc .fc-row {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -142,62 +167,62 @@ p {
   text-decoration: none;
 }
 
-.fc-row + .fc-row {
+#fc .fc-row + .fc-row {
   border-top: 1px solid var(--surface);
 }
 
-label.fc-row {
+#fc label.fc-row {
   cursor: pointer;
 }
 
-.fc-head {
+#fc .fc-head {
   min-height: 0;
   color: var(--muted);
   font-size: 12px;
 }
 
-.fc-who {
+#fc .fc-who {
   flex: 1;
   min-width: 0;
   overflow-wrap: anywhere;
 }
 
-.fc-title {
+#fc .fc-title {
   font-size: 17px;
   font-weight: 600;
   line-height: 22px;
 }
 
-.fc-name {
+#fc .fc-name {
   font-weight: 600;
 }
 
-.fc-sub {
+#fc .fc-sub {
   display: block;
   color: var(--muted);
   font-size: 12px;
   line-height: 16px;
 }
 
-.fc-sub:empty {
+#fc .fc-sub:empty {
   display: none;
 }
 
-.fc-stat {
+#fc .fc-stat {
   min-height: 0;
   color: var(--muted);
 }
 
-.fc-stat b {
+#fc .fc-stat b {
   color: var(--fg);
   font-weight: 600;
 }
 
-.fc-stat.fc-nested {
+#fc .fc-stat.fc-nested {
   padding-left: 16px;
 }
 
-.fc-badge {
+#fc .fc-badge {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -210,26 +235,26 @@ label.fc-row {
   font-size: 16px;
 }
 
-.fc-badge-large {
+#fc .fc-badge-large {
   width: 44px;
   height: 44px;
   font-size: 22px;
 }
 
-.fc-badge svg {
+#fc .fc-badge svg {
   width: 1em;
   height: 1em;
   fill: currentColor;
 }
 
-.fc-chips {
+#fc .fc-chips {
   display: flex;
   flex-wrap: wrap;
   gap: 4px;
   margin-top: 3px;
 }
 
-.fc-chip {
+#fc .fc-chip {
   max-width: 100%;
   overflow: hidden;
   padding: 2px 8px;
@@ -243,14 +268,14 @@ label.fc-row {
   white-space: nowrap;
 }
 
-.fc-badge[class*="fc-tone-"],
-.fc-chip[class*="fc-tone-"] {
+#fc .fc-badge[class*="fc-tone-"],
+#fc .fc-chip[class*="fc-tone-"] {
   background: color-mix(in srgb, var(--tone) 16%, transparent);
   color: var(--tone);
 }
 
 /* Collapsible sections */
-details.fc-card > summary {
+#fc details.fc-card > summary {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -259,11 +284,11 @@ details.fc-card > summary {
   cursor: pointer;
 }
 
-details.fc-card > summary::-webkit-details-marker {
+#fc details.fc-card > summary::-webkit-details-marker {
   display: none;
 }
 
-details.fc-card > summary::after {
+#fc details.fc-card > summary::after {
   flex: none;
   width: 7px;
   height: 7px;
@@ -274,23 +299,24 @@ details.fc-card > summary::after {
   transform: rotate(45deg) translate(-2px, -2px);
 }
 
-details.fc-card[open] > summary::after {
+#fc details.fc-card[open] > summary::after {
   transform: rotate(-135deg) translate(-2px, -2px);
 }
 
-details.fc-card > div {
+#fc details.fc-card > div {
   margin-top: 4px;
   border-top: 1px solid var(--surface);
 }
 
 /* Form elements */
-.fc-column {
+#fc .fc-column {
   flex: none;
   width: 72px;
   text-align: center;
 }
 
-.fc-switch {
+#fc .fc-switch {
+  display: inline-block;
   position: relative;
   flex: none;
   width: 42px;
@@ -303,7 +329,7 @@ details.fc-card > div {
   appearance: none;
 }
 
-.fc-switch::after {
+#fc .fc-switch::after {
   position: absolute;
   top: 3px;
   left: 3px;
@@ -316,19 +342,20 @@ details.fc-card > div {
   transition: transform 0.2s;
 }
 
-.fc-switch:checked {
+#fc .fc-switch:checked {
   background: var(--ok);
 }
 
-.fc-switch:checked::after {
+#fc .fc-switch:checked::after {
   transform: translateX(18px);
 }
 
-.fc-column .fc-switch {
+#fc .fc-column .fc-switch {
   vertical-align: middle;
 }
 
-.fc-input {
+#fc .fc-input {
+  display: block;
   padding: 9px 12px;
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -336,17 +363,17 @@ details.fc-card > div {
   font-size: 16px;
 }
 
-.fc-search {
+#fc .fc-search {
   width: 100%;
 }
 
-.fc-number {
+#fc .fc-number {
   flex: none;
   width: 84px;
   text-align: right;
 }
 
-.fc-button {
+#fc .fc-button {
   flex: none;
   padding: 9px 14px;
   border-radius: 10px;
@@ -356,19 +383,19 @@ details.fc-card > div {
   text-align: center;
 }
 
-.fc-danger {
+#fc .fc-danger {
   margin-bottom: 8px;
   background: color-mix(in srgb, var(--bad) 14%, transparent);
   color: var(--bad);
 }
 
 /* Always dark, so it stands out in light and dark mode */
-.fc-bar {
+#fc .fc-bar {
   position: fixed;
   right: 12px;
   bottom: 12px;
   left: 12px;
-  z-index: 1;
+  z-index: 2;
   display: flex;
   align-items: center;
   gap: 8px;
@@ -380,26 +407,26 @@ details.fc-card > div {
   color: #fff;
 }
 
-.fc-bar .fc-button {
+#fc .fc-bar .fc-button {
   background: rgba(255, 255, 255, 0.14);
 }
 
-.fc-bar .fc-primary {
+#fc .fc-bar .fc-primary {
   background: #fff;
   color: #16161d;
 }
 
-#toast {
+#fc #toast {
   padding: 14px 16px;
 }
 
-#toast.fc-error {
+#fc #toast.fc-error {
   background: #b3261e;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .fc-switch,
-  .fc-switch::after {
+  #fc .fc-switch,
+  #fc .fc-switch::after {
     transition: none;
   }
 }
