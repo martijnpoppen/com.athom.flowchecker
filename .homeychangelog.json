@@ -544,5 +544,8 @@
   },
   "1.40.0": {
     "en": "NEW: Completely new settings page, with a check button and search for variables. FIX: Automatic checks for broken and unused variables could stop after saving the settings. FIX: Unsaved settings were lost when a check finished. FIX: Turning automatic checks on or off works right away. FIX: Links to flows in the variables overview"
+  },
+  "1.40.1": {
+    "en": "FIX: Settings page looked wrong in the Homey web app. FIX: The tabs on the settings page stay in view while scrolling"
   }
 }
