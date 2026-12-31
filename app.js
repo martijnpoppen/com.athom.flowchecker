@@ -13,7 +13,7 @@ const externalAppKeyFU = "com.flow.utilities";
 const externalAppKeyHS = "com.athom.homeyscript";
 
 // Categories the widgets can show
-const WIDGET_KEYS = ["BROKEN", "BROKEN_DISABLED", "BROKEN_VARIABLE", "BROKEN_SCHEDULES", "DISABLED", "UNUSED_FLOWS", "UNUSED_LOGIC"];
+const WIDGET_KEYS = ["BROKEN", "BROKEN_DISABLED", "BROKEN_VARIABLE", "BROKEN_VARIABLE_DISABLED", "BROKEN_SCHEDULES", "DISABLED", "UNUSED_FLOWS", "UNUSED_LOGIC"];
 
 const FORCE_LOGGING = false;
 const FORCE_FLOW = false;
@@ -106,6 +106,17 @@ class App extends Homey.App {
           );
         }
 
+        if (!("BROKEN_VARIABLE_DISABLED" in appSettings)) {
+          await this.updateSettings(
+            {
+              BROKEN_VARIABLE_DISABLED: [],
+              NOTIFICATION_BROKEN_VARIABLE_DISABLED: false,
+              CHECK_BROKEN_VARIABLE_DISABLED: true
+            },
+            false
+          );
+        }
+
         if (!("BROKEN_SCHEDULES" in appSettings)) {
           await this.updateSettings(
             {
@@ -159,6 +170,7 @@ class App extends Homey.App {
           BROKEN_DISABLED: [],
           DISABLED: [],
           BROKEN_VARIABLE: [],
+          BROKEN_VARIABLE_DISABLED: [],
           BROKEN_SCHEDULES: [],
           UNUSED_FLOWS: [],
           UNUSED_LOGIC: [],
@@ -170,6 +182,8 @@ class App extends Homey.App {
           CHECK_DISABLED: true,
           NOTIFICATION_BROKEN_VARIABLE: true,
           CHECK_BROKEN_VARIABLE: true,
+          NOTIFICATION_BROKEN_VARIABLE_DISABLED: false,
+          CHECK_BROKEN_VARIABLE_DISABLED: true,
           NOTIFICATION_BROKEN_SCHEDULES: true,
           CHECK_BROKEN_SCHEDULES: true,
           NOTIFICATION_UNUSED_FLOWS: false,
@@ -232,6 +246,26 @@ class App extends Homey.App {
     }
   }
 
+  // Settings from the settings page. Checks again when it changes what is checked,
+  // otherwise it can take a while before e.g. an excluded folder is gone from the results.
+  async saveSettings(newSettings) {
+    const oldSettings = this.homey.settings.get(_settingsKey) || {};
+    const updatedSettings = await this.updateSettings(newSettings);
+    if (!updatedSettings) throw new Error("Could not save the settings");
+
+    const isChanged = Object.keys(newSettings)
+      .filter((key) => key === "FILTERED_FOLDERS" || key.startsWith("CHECK_"))
+      .some((key) => JSON.stringify(newSettings[key]) !== JSON.stringify(oldSettings[key]));
+
+    if (isChanged) {
+      // The running check may have used the old settings
+      if (this._isChecking) this._checkAgain = true;
+      else this.startCheck();
+    }
+
+    return { isChecking: !!this._isChecking };
+  }
+
   async createTokens() {
     const appSettings = (await this.homey.settings.get(_settingsKey)) || {};
 
@@ -253,6 +287,11 @@ class App extends Homey.App {
     this.token_BROKEN_VARIABLE = await this.homey.flow.createToken("token_BROKEN_VARIABLE", {
       type: "number",
       title: this.homey.__("settings.flows.broken_variable")
+    });
+
+    this.token_BROKEN_VARIABLE_DISABLED = await this.homey.flow.createToken("token_BROKEN_VARIABLE_DISABLED", {
+      type: "number",
+      title: this.homey.__("settings.flows.broken_variable_disabled")
     });
 
     this.token_BROKEN_SCHEDULES = await this.homey.flow.createToken("token_BROKEN_SCHEDULES", {
@@ -289,6 +328,7 @@ class App extends Homey.App {
     await this.token_BROKEN_DISABLED.setValue(appSettings.BROKEN_DISABLED.length);
     await this.token_DISABLED.setValue(appSettings.DISABLED.length);
     await this.token_BROKEN_VARIABLE.setValue(appSettings.BROKEN_VARIABLE.length);
+    await this.token_BROKEN_VARIABLE_DISABLED.setValue(appSettings.BROKEN_VARIABLE_DISABLED.length);
     await this.token_BROKEN_SCHEDULES.setValue(appSettings.BROKEN_SCHEDULES.length);
     await this.token_ALL_VARIABLES.setValue(appSettings.ALL_VARIABLES);
     await this.token_ALL_FLOWS.setValue(appSettings.ALL_FLOWS);
@@ -310,6 +350,20 @@ class App extends Homey.App {
     this.interval = 0;
     this.log(`[onPollInterval]`, interval, REFRESH_INTERVAL);
     this.onPollInterval = this.homey.setInterval(this.findFlowDefects.bind(this), REFRESH_INTERVAL);
+  }
+
+  // Excluding a folder excludes its subfolders as well
+  isFilteredFolder(folderId, filteredFolders) {
+    const checked = new Set();
+
+    while (folderId && !checked.has(folderId)) {
+      if (filteredFolders.includes(folderId)) return true;
+      checked.add(folderId);
+      const folder = (this.API_DATA.FOLDERS || []).find(({ id }) => id === folderId);
+      folderId = folder && folder.parent;
+    }
+
+    return false;
   }
 
   async setFolders() {
@@ -356,9 +410,11 @@ class App extends Homey.App {
     this.API_DATA.FOLDERS = Object.values(
       await this._api.flow.getFlowFolders().catch((e) => {
         console.log(e);
-        return {};
+        // Without the folders, flows in excluded subfolders would show up
+        return this.lastFolders || {};
       })
     );
+    this.lastFolders = this.API_DATA.FOLDERS;
 
     this.API_DATA.SCREENSAVERS = this._hp23
       ? []
@@ -477,6 +533,11 @@ class App extends Homey.App {
     } catch (error) {
       this.error("[finishCheck]", error);
     }
+
+    if (this._checkAgain) {
+      this._checkAgain = false;
+      this.startCheck();
+    }
   }
 
   // -------------------- WIDGETS ----------------------
@@ -561,7 +622,7 @@ class App extends Homey.App {
       }
 
       flows = flows
-        .filter((f) => f.folder && !appSettings.FILTERED_FOLDERS.includes(f.folder))
+        .filter((f) => f.folder && !this.isFilteredFolder(f.folder, appSettings.FILTERED_FOLDERS))
         .map((f) => {
           const folder = appSettings.FOLDERS.find((t) => t.id === f.folder);
           const folderName = folder ? folder.name : null;
@@ -604,7 +665,7 @@ class App extends Homey.App {
       if (appSettings[`CHECK_${key}`]) {
         if (!this.API_DATA.SCHEDULES) return;
 
-        const schedules = this.API_DATA.SCHEDULES.filter((s) => !appSettings.FILTERED_FOLDERS.includes(s.folder));
+        const schedules = this.API_DATA.SCHEDULES.filter((s) => !this.isFilteredFolder(s.folder, appSettings.FILTERED_FOLDERS));
         const existing = await this.getExistingItems(schedules);
 
         brokenSchedules = schedules
@@ -712,7 +773,7 @@ class App extends Homey.App {
         let screensaverVariables = [];
         let cards = [];
 
-        if (appSettings.FILTERED_FOLDERS.includes(flow.folder)) continue; // Skip filtered folders
+        if (this.isFilteredFolder(flow.folder, appSettings.FILTERED_FOLDERS)) continue; // Skip filtered folders
 
         if (flow.cards) {
           cards = Object.values(flow.cards);
@@ -894,24 +955,14 @@ class App extends Homey.App {
       await this.token_ALL_SCREENSAVERS.setValue(homeyScreensavers.length);
       await this.token_ALL_VARIABLES.setValue(this.ALL_VARIABLES);
 
-      const flowSet = appSettings[`CHECK_${key}`] ? [...new Set(filteredFlows)] : [];
-
       await this.updateSettings({
-        [key]: flowSet,
         ALL_FLOWS: flows.length,
         ALL_SCREENSAVERS: homeyScreensavers.length,
         ALL_VARIABLES: this.ALL_VARIABLES,
         ALL_VARIABLES_OBJ: this.ALL_VARIABLES_OBJ
       });
 
-      if (appSettings[`CHECK_${key}`]) {
-        await this[`token_${key}`].setValue(filteredFlows.length);
-        await this.checkFlowDiff(key, filteredFlows, flowArray);
-      } else {
-        await this.updateSettings({ [key]: [] });
-        await this[`token_${key}`].setValue(0);
-        await this.checkFlowDiff(key, [], flowArray);
-      }
+      await this.saveBrokenVariables(key, filteredFlows, new Set(flows.filter((flow) => !flow.enabled).map((flow) => flow.id)));
 
       if (VARIABLES_PER_FLOW_CHECK && variablesPerFlowTemp.length) {
         await this.updateVariablesPerFlow(variablesPerFlowTemp);
@@ -919,6 +970,30 @@ class App extends Homey.App {
     } catch (error) {
       this.error("[findLogic]", error);
     }
+  }
+
+  // Splits the flows with a broken variable in enabled (key) and disabled flows (key + _DISABLED)
+  async saveBrokenVariables(key, flows, disabledIds) {
+    const appSettings = (await this.homey.settings.get(_settingsKey)) || {};
+    const keyDisabled = `${key}_DISABLED`;
+    const enabled = flows.filter((flow) => !disabledIds.has(flow.id));
+    const disabled = flows.filter((flow) => disabledIds.has(flow.id));
+    const previousEnabled = appSettings[key] || [];
+    const previousDisabled = appSettings[keyDisabled] || [];
+    const isIn = (list) => (flow) => list.some(({ id }) => id === flow.id);
+
+    const enabledResult = appSettings[`CHECK_${key}`] ? enabled : [];
+    const disabledResult = appSettings[`CHECK_${keyDisabled}`] ? disabled : [];
+
+    await this.updateSettings({ [key]: enabledResult, [keyDisabled]: disabledResult });
+    await this[`token_${key}`].setValue(enabledResult.length);
+    await this[`token_${keyDisabled}`].setValue(disabledResult.length);
+
+    // A flow that was enabled or disabled isn't fixed. Disabling a flow isn't a new problem either, enabling it is.
+    const wasEnabled = previousEnabled.filter((flow) => !isIn(disabled)(flow));
+    const wasDisabled = [...previousDisabled.filter((flow) => !isIn(enabled)(flow)), ...previousEnabled.filter(isIn(disabledResult))];
+    await this.checkFlowDiff(key, enabledResult, wasEnabled);
+    await this.checkFlowDiff(keyDisabled, disabledResult, wasDisabled);
   }
 
   async findUnusedLogic(key) {

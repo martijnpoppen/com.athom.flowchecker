@@ -12,12 +12,14 @@ const ICONS = {
   unknown: '<path d="M16 8A8 8 0 1 1 0 8a8 8 0 0 1 16 0M5.496 6.033h.825c.138 0 .248-.113.266-.25.09-.656.54-1.134 1.342-1.134.686 0 1.314.343 1.314 1.168 0 .635-.374.927-.965 1.371-.673.489-1.206 1.06-1.168 1.987l.003.217a.25.25 0 0 0 .25.246h.811a.25.25 0 0 0 .25-.25v-.105c0-.718.273-.927 1.01-1.486.609-.463 1.244-.977 1.244-2.056 0-1.511-1.276-2.241-2.673-2.241-1.267 0-2.655.59-2.75 2.286a.237.237 0 0 0 .241.247m2.325 6.443c.61 0 1.029-.394 1.029-.927 0-.552-.42-.94-1.029-.94-.584 0-1.009.388-1.009.94 0 .533.425.927 1.01.927z"/>'
 };
 
-// `problem` decides if it counts as a problem in the overview
+// `problem` decides if it counts as a problem in the overview, disabled flows don't
+// run so they don't count. `notification` is the default of that setting
 const RESULTS = [
-  { key: "BROKEN", title: "broken", icon: "flow", tone: "bad", problem: true },
-  { key: "BROKEN_DISABLED", title: "broken_disabled", icon: "flow", tone: "warn", problem: true },
-  { key: "BROKEN_VARIABLE", title: "broken_variable", icon: "logic", tone: "bad", problem: true },
-  { key: "BROKEN_SCHEDULES", title: "broken_schedules", icon: "schedule", tone: "bad", problem: true },
+  { key: "BROKEN", title: "broken", icon: "flow", tone: "bad", problem: true, notification: true },
+  { key: "BROKEN_DISABLED", title: "broken_disabled", icon: "flow", tone: "warn", notification: true },
+  { key: "BROKEN_VARIABLE", title: "broken_variable", icon: "logic", tone: "bad", problem: true, notification: true },
+  { key: "BROKEN_VARIABLE_DISABLED", title: "broken_variable_disabled", icon: "logic", tone: "warn" },
+  { key: "BROKEN_SCHEDULES", title: "broken_schedules", icon: "schedule", tone: "bad", problem: true, notification: true },
   { key: "DISABLED", title: "disabled", icon: "flow", tone: "accent" },
   { key: "UNUSED_FLOWS", title: "unused_flows", icon: "flow", tone: "accent", description: "unused_flows_description" },
   { key: "UNUSED_LOGIC", title: "unused_logic", icon: "logic", tone: "accent" }
@@ -25,9 +27,9 @@ const RESULTS = [
 
 const VARIABLE_TYPES = ["logic", "device", "app", "bl", "fu", "screensavers"];
 
-// Every row has a CHECK_ and a NOTIFICATION_ setting, `notification` is the default of the latter
+// Every row has a CHECK_ and a NOTIFICATION_ setting
 const CHECKS = [
-  ...RESULTS.map(({ key, title, problem }) => ({ key, label: `settings.flows.${title}`, notification: !!problem })),
+  ...RESULTS.map(({ key, title, notification }) => ({ key, label: `settings.flows.${title}`, notification: !!notification })),
   { key: "FIXED", label: "settings.checks.fixed", notification: false },
   { key: "FIXED_LOGIC", label: "settings.checks.fixed_logic", notification: false }
 ];
@@ -398,7 +400,7 @@ function onHomeyReady(Homey) {
     const form = readForm();
     $("save").disabled = true;
 
-    put("/settings", form, (error) => {
+    put("/settings", form, (error, result) => {
       $("save").disabled = false;
       if (error) return showError(error);
 
@@ -407,6 +409,7 @@ function onHomeyReady(Homey) {
       $("interval_flows").value = form.INTERVAL_FLOWS;
       updateForm();
       render();
+      if (result && result.isChecking) setChecking(true);
       showToast(t("settings.general.saved"));
     });
   }
@@ -421,13 +424,14 @@ function onHomeyReady(Homey) {
         defaults[`NOTIFICATION_${key}`] = notification;
       }
 
-      put("/settings", defaults, (error) => {
+      put("/settings", defaults, (error, result) => {
         if (error) return showError(error);
 
         data = { ...data, ...defaults };
         savedForm = getFormFromData();
         fillForm(savedForm);
         render();
+        if (result && result.isChecking) setChecking(true);
         showToast(t("settings.reset.done"));
       });
     } catch (error) {

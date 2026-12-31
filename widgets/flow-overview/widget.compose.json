@@ -213,6 +213,17 @@
             }
         },
         {
+          "id": "showBrokenVariablesDisabled",
+          "type": "checkbox",
+          "value": false,
+          "title": {
+            "en": "Show disabled flows with broken variables",
+            "nl": "Toon uitgeschakelde flows met kapotte variabelen",
+            "de": "Deaktivierte Flows mit beschädigten Variablen anzeigen",
+            "sv": "Visa inaktiva flows med trasiga variabler"
+          }
+        },
+        {
           "id": "showBrokenSchedules",
           "type": "checkbox",
           "value": true,

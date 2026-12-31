@@ -23,8 +23,9 @@
     <script>
         const CATEGORIES = [
             { key: "BROKEN", setting: "showBrokenFlows", title: "broken", icon: "flow", tone: "bad", isProblem: true },
-            { key: "BROKEN_DISABLED", setting: "showBrokenDisabledFlows", title: "broken_disabled", icon: "flow", tone: "warn", isProblem: true },
+            { key: "BROKEN_DISABLED", setting: "showBrokenDisabledFlows", title: "broken_disabled", icon: "flow", tone: "warn" },
             { key: "BROKEN_VARIABLE", setting: "showBrokenVariables", title: "broken_variable", icon: "logic", tone: "bad", isProblem: true },
+            { key: "BROKEN_VARIABLE_DISABLED", setting: "showBrokenVariablesDisabled", title: "broken_variable_disabled", icon: "logic", tone: "warn", defaultOff: true },
             { key: "BROKEN_SCHEDULES", setting: "showBrokenSchedules", title: "broken_schedules", icon: "schedule", tone: "bad", isProblem: true },
             { key: "DISABLED", setting: "showDisabledFlows", title: "disabled", icon: "flow", tone: "accent" },
             { key: "UNUSED_FLOWS", setting: "showUnusedFlows", title: "unused_flows", icon: "flow", tone: "accent" },
@@ -45,7 +46,8 @@
 
         function onHomeyReady (Homey) {
             const settings = Homey.getSettings();
-            const isVisible = ({ setting }) => settings[setting] !== false;
+            // New rows are off by default, so existing widgets keep their size
+            const isVisible = ({ setting, defaultOff }) => (defaultOff ? settings[setting] === true : settings[setting] !== false);
             const list = document.getElementById("list");
             const stats = document.getElementById("stats");
 

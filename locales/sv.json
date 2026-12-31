@@ -34,6 +34,7 @@
       "broken_disabled": "Trasiga inaktiverade flows",
       "disabled": "Inaktiva flows",
       "broken_variable": "Flows med trasiga variabler",
+      "broken_variable_disabled": "Inaktiva flows med trasiga variabler",
       "broken_schedules": "Trasiga scheman",
       "unused_flows": "Oanvända flows",
       "unused_flows_description": "Oanvända flows eller flows med utlösaren 'Detta flow har startat'",
@@ -52,7 +53,7 @@
     },
     "filtered_folders": {
       "title": "Undantagna mappar",
-      "description": "Flows i dessa mappar kontrolleras inte.",
+      "description": "Flows i dessa mappar och deras undermappar kontrolleras inte.",
       "empty": "Mapparna visas här efter den första kontrollen."
     },
     "variables": {

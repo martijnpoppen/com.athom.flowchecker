@@ -1,0 +1,9 @@
+{
+  "id": "condition_BROKEN_VARIABLE_DISABLED",
+  "title": {
+    "en": "There !{{are|aren't}} disabled flows with broken variables",
+    "nl": "Er !{{zijn|zijn geen}} uitgeschakelde flows met kapotte variabelen",
+    "de": "Deaktivierte Flows mit beschädigten Variablen !{{sind|sind nicht}} vorhanden",
+    "sv": "Det !{{finns|finns inga}} inaktiverade flows med trasiga variabler"
+  }
+}

@@ -34,6 +34,7 @@
       "broken_disabled": "Kapotte uitgeschakelde flows",
       "disabled": "Uitgeschakelde flows",
       "broken_variable": "Flows met kapotte variabele",
+      "broken_variable_disabled": "Uitgeschakelde flows met kapotte variabele",
       "broken_schedules": "Kapotte schema's",
       "unused_flows": "Ongebruikte flows",
       "unused_flows_description": "Ongebruikte flows of flows met een 'Deze flow is gestart' trigger",
@@ -52,7 +53,7 @@
     },
     "filtered_folders": {
       "title": "Uitgesloten mappen",
-      "description": "Flows in deze mappen worden niet gecheckt.",
+      "description": "Flows in deze mappen en hun submappen worden niet gecheckt.",
       "empty": "De mappen verschijnen hier na de eerste check."
     },
     "variables": {

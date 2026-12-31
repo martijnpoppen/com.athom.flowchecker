@@ -34,6 +34,7 @@
       "broken_disabled": "Beschädigte deaktivierte Flows",
       "disabled": "Deaktivierte Flows",
       "broken_variable": "Flows mit beschädigten Variablen",
+      "broken_variable_disabled": "Deaktivierte Flows mit beschädigten Variablen",
       "broken_schedules": "Beschädigte Zeitpläne",
       "unused_flows": "Ungenutzte Flows",
       "unused_flows_description": "Ungenutzte Flows oder Flows mit einem 'Dieser Flow wurde gestartet'-Trigger",
@@ -52,7 +53,7 @@
     },
     "filtered_folders": {
       "title": "Ausgeschlossene Ordner",
-      "description": "Flows in diesen Ordnern werden nicht geprüft.",
+      "description": "Flows in diesen Ordnern und ihren Unterordnern werden nicht geprüft.",
       "empty": "Die Ordner erscheinen hier nach der ersten Prüfung."
     },
     "variables": {
