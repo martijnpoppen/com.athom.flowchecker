@@ -547,5 +547,8 @@
   },
   "1.40.1": {
     "en": "FIX: Settings page looked wrong in the Homey web app. FIX: The tabs on the settings page stay in view while scrolling"
+  },
+  "1.41.0": {
+    "en": "NEW: Disabled flows with broken variables have their own category and Flow cards. UPDATE: The 'A flow has a broken variable' Flow cards are only for enabled flows now. UPDATE: Disabled flows don't count as a problem in the overview. FIX: Excluding a folder excludes its subfolders as well. FIX: Results are updated right after changing the checks or excluded folders"
   }
 }
