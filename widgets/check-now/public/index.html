@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="./widget.css">
+</head>
+
+<body>
+    <div class="wrap" id="wrap">
+        <div class="summary">
+            <span class="badge" id="badge"></span>
+            <div class="who">
+                <div class="title" id="title"></div>
+                <div class="sub" id="sub"></div>
+            </div>
+            <button class="action" id="check" type="button"></button>
+        </div>
+    </div>
+
+    <script src="./widget.js"></script>
+    <script>
+        const POLL_INTERVAL = 5000;
+
+        function onHomeyReady (Homey) {
+            const button = document.getElementById("check");
+            let pollTimer = null;
+            let widget = null;
+
+            createWidget(Homey, {
+                icon: "check",
+                render (data, w) {
+                    widget = w;
+                    w.setSummary({ icon: "check", tone: "accent", title: w.t(data.isChecking ? "checking" : "check_title"), sub: w.getLastCheck() });
+                    document.getElementById("badge").classList.toggle("busy", data.isChecking);
+                    button.disabled = data.isChecking;
+                    button.textContent = w.t("check_now");
+
+                    // Fallback for when the event is missed, e.g. because the app restarted
+                    clearTimeout(pollTimer);
+                    if (data.isChecking) pollTimer = setTimeout(() => w.load(), POLL_INTERVAL);
+                }
+            });
+
+            button.addEventListener("click", () => {
+                if (!widget) return;
+                Homey.hapticFeedback();
+                button.disabled = true;
+                widget.load("POST");
+            });
+        }
+    </script>
+</body>
+
+</html>

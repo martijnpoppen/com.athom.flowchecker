@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="./widget.css">
+</head>
+
+<body>
+    <div class="wrap" id="wrap">
+        <div class="summary">
+            <span class="badge" id="badge"></span>
+            <div class="who">
+                <div class="title" id="title"></div>
+                <div class="sub" id="sub"></div>
+            </div>
+        </div>
+        <div class="list" id="list"></div>
+    </div>
+
+    <script src="./widget.js"></script>
+    <script src="./list.js"></script>
+    <script>
+        function onHomeyReady (Homey) {
+            createListWidget(Homey, {
+                categories: [
+                    { key: "BROKEN", setting: "showBrokenFlows", type: "flow", tone: "bad", chips: ["broken"] },
+                    { key: "BROKEN_SCHEDULES", setting: "showBrokenSchedules", type: "schedule", tone: "bad", chips: [] },
+                    { key: "BROKEN_VARIABLE", setting: "showBrokenVariables", type: "flow", tone: "bad", chips: ["broken_variable"] },
+                    { key: "BROKEN_DISABLED", setting: "showBrokenDisabledFlows", type: "flow", tone: "warn", chips: ["broken", "disabled"] }
+                ],
+                icon: "alert",
+                tone: "bad",
+                title: "problems",
+                empty: "all_good"
+            });
+        }
+    </script>
+</body>
+
+</html>

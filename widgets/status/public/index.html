@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="./widget.css">
+</head>
+
+<body>
+    <div class="wrap" id="wrap">
+        <div class="summary">
+            <span class="badge" id="badge"></span>
+            <div class="who">
+                <div class="title" id="title"></div>
+                <div class="sub" id="sub"></div>
+            </div>
+        </div>
+    </div>
+
+    <script src="./widget.js"></script>
+    <script>
+        const CATEGORIES = {
+            showBrokenFlows: "BROKEN",
+            showBrokenDisabledFlows: "BROKEN_DISABLED",
+            showBrokenVariables: "BROKEN_VARIABLE",
+            showBrokenSchedules: "BROKEN_SCHEDULES"
+        };
+
+        function onHomeyReady (Homey) {
+            const settings = Homey.getSettings();
+            const keys = Object.keys(CATEGORIES).filter((id) => settings[id] !== false).map((id) => CATEGORIES[id]);
+
+            createWidget(Homey, {
+                icon: "unknown",
+                render (data, { t, counted, setSummary, getLastCheck }) {
+                    // A flow with several problems counts once
+                    const amount = new Set(keys.flatMap((key) => data.results[key].map((item) => item.id))).size;
+
+                    if (amount) setSummary({ icon: "alert", tone: "bad", title: counted("problems", amount), sub: getLastCheck() });
+                    else if (data.lastCheck) setSummary({ icon: "ok", tone: "ok", title: t("all_good"), sub: getLastCheck() });
+                    else setSummary({ icon: "unknown", title: t("never_checked"), sub: "" });
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>

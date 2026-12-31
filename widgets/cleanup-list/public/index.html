@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="./widget.css">
+</head>
+
+<body>
+    <div class="wrap" id="wrap">
+        <div class="summary">
+            <span class="badge" id="badge"></span>
+            <div class="who">
+                <div class="title" id="title"></div>
+                <div class="sub" id="sub"></div>
+            </div>
+        </div>
+        <div class="list" id="list"></div>
+    </div>
+
+    <script src="./widget.js"></script>
+    <script src="./list.js"></script>
+    <script>
+        function onHomeyReady (Homey) {
+            createListWidget(Homey, {
+                categories: [
+                    { key: "UNUSED_FLOWS", setting: "showUnusedFlows", type: "flow", tone: "accent", chips: ["unused"] },
+                    { key: "UNUSED_LOGIC", setting: "showUnusedLogicVariables", type: "logic", tone: "accent", chips: ["unused"] },
+                    { key: "DISABLED", setting: "showDisabledFlows", type: "flow", tone: "", chips: ["disabled"] }
+                ],
+                icon: "cleanup",
+                tone: "accent",
+                title: "cleanup",
+                empty: "nothing_to_clean"
+            });
+        }
+    </script>
+</body>
+
+</html>

@@ -70,6 +70,73 @@
       }
     },
     {
+      "id": "color",
+      "type": "dropdown",
+      "value": "neutral",
+      "title": {
+        "en": "Color",
+        "nl": "Kleur",
+        "de": "Farbe",
+        "sv": "Färg"
+      },
+      "values": [
+        {
+          "id": "neutral",
+          "title": {
+            "en": "Neutral",
+            "nl": "Neutraal",
+            "de": "Neutral",
+            "sv": "Neutral"
+          }
+        },
+        {
+          "id": "blue",
+          "title": {
+            "en": "Blue",
+            "nl": "Blauw",
+            "de": "Blau",
+            "sv": "Blå"
+          }
+        },
+        {
+          "id": "green",
+          "title": {
+            "en": "Green",
+            "nl": "Groen",
+            "de": "Grün",
+            "sv": "Grön"
+          }
+        },
+        {
+          "id": "orange",
+          "title": {
+            "en": "Orange",
+            "nl": "Oranje",
+            "de": "Orange",
+            "sv": "Orange"
+          }
+        },
+        {
+          "id": "red",
+          "title": {
+            "en": "Red",
+            "nl": "Rood",
+            "de": "Rot",
+            "sv": "Röd"
+          }
+        },
+        {
+          "id": "purple",
+          "title": {
+            "en": "Purple",
+            "nl": "Paars",
+            "de": "Lila",
+            "sv": "Lila"
+          }
+        }
+      ]
+    },
+    {
             "id": "showBrokenFlows",
             "type": "checkbox",
             "value": true,
@@ -378,7 +445,7 @@
     
   ],
   "api": {
-    "getSettings": {
+    "getData": {
       "method": "GET",
       "path": "/"
     }

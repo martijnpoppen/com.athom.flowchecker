@@ -1,0 +1,210 @@
+/* Same look as the widgets of the eufy app. This file is the same in every widget that has it:
+   a widget can only load files from its own public folder. */
+:root {
+  --fg: var(--homey-text-color, currentColor);
+  --muted: var(--homey-text-color-light, rgba(127, 127, 127, 1));
+  --surface: rgba(127, 127, 127, 0.12);
+  --surface-hover: rgba(127, 127, 127, 0.2);
+  /* Set by widget.js from the widget's Color setting, neutral by default */
+  --accent: var(--fg);
+  --ok: #2f9e5f;
+  --warn: #e39b0b;
+  --bad: #e0453a;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+button {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.2s, transform 0.1s;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.tone-ok { --tone: var(--ok); }
+.tone-warn { --tone: var(--warn); }
+.tone-bad { --tone: var(--bad); }
+.tone-accent { --tone: var(--accent); }
+
+.ico {
+  display: block;
+  flex: none;
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+}
+
+.badge {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 20px;
+}
+
+.badge[class*="tone-"],
+.chip[class*="tone-"] {
+  background: color-mix(in srgb, var(--tone) 18%, transparent);
+  color: var(--tone);
+}
+
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+
+.summary,
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.who {
+  flex: 1;
+  min-width: 0;
+}
+
+.title,
+.sub,
+.name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.sub {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.list:empty {
+  display: none;
+}
+
+.item {
+  width: 100%;
+  padding: 6px 4px;
+}
+
+.item + .item {
+  border-top: 1px solid var(--surface);
+}
+
+.item .badge {
+  width: 32px;
+  height: 32px;
+  font-size: 16px;
+}
+
+.name {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 3px;
+}
+
+.chip {
+  max-width: 100%;
+  overflow: hidden;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stat {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 5px 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.stat b {
+  color: var(--fg);
+  font-weight: 600;
+}
+
+.stat.nested {
+  padding-left: 16px;
+}
+
+.action {
+  flex: none;
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--accent) 18%, transparent);
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.busy .ico {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .busy .ico {
+    animation: none;
+  }
+}

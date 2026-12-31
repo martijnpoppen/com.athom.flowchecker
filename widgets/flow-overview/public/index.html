@@ -2,152 +2,92 @@
 <html lang="en">
 
 <head>
-    <link rel="stylesheet" crossorigin href="./index.css">
+    <meta charset="utf-8">
+    <link rel="stylesheet" href="./widget.css">
 </head>
 
-<body class="homey-widget-full">
-    <table class="homey-table">
-        <thead>
-            <tr>
-                <th data-i18n="settings.flows.overview"></th>
-                <th data-i18n="settings.flows.amount"></th>
-            </tr>
-        </thead>
-        <tbody>
+<body>
+    <div class="wrap" id="wrap">
+        <div class="summary">
+            <span class="badge" id="badge"></span>
+            <div class="who">
+                <div class="title" id="title"></div>
+                <div class="sub" id="sub"></div>
+            </div>
+        </div>
+        <div class="list" id="list"></div>
+        <div id="stats"></div>
+    </div>
 
-        </tbody>
-    </table>
-
+    <script src="./widget.js"></script>
     <script>
+        const CATEGORIES = [
+            { key: "BROKEN", setting: "showBrokenFlows", title: "broken", icon: "flow", tone: "bad", isProblem: true },
+            { key: "BROKEN_DISABLED", setting: "showBrokenDisabledFlows", title: "broken_disabled", icon: "flow", tone: "warn", isProblem: true },
+            { key: "BROKEN_VARIABLE", setting: "showBrokenVariables", title: "broken_variable", icon: "logic", tone: "bad", isProblem: true },
+            { key: "BROKEN_SCHEDULES", setting: "showBrokenSchedules", title: "broken_schedules", icon: "schedule", tone: "bad", isProblem: true },
+            { key: "DISABLED", setting: "showDisabledFlows", title: "disabled", icon: "flow", tone: "accent" },
+            { key: "UNUSED_FLOWS", setting: "showUnusedFlows", title: "unused_flows", icon: "flow", tone: "accent" },
+            { key: "UNUSED_LOGIC", setting: "showUnusedLogicVariables", title: "unused_logic", icon: "logic", tone: "accent" }
+        ];
+
+        const STATS = [
+            { key: "flows", setting: "showAllFlows" },
+            { key: "screensavers", setting: "showAllScreensavers" },
+            { key: "variables", setting: "showAllVariablesInFlows" },
+            { key: "variables_logic", setting: "showAllLogicVariables" },
+            { key: "variables_device", setting: "showAllDevicesVariables" },
+            { key: "variables_app", setting: "showAllAppsVariables" },
+            { key: "variables_bl", setting: "showAllBetterLogicVariables" },
+            { key: "variables_fu", setting: "showAllFlowUtilitiesVariables" },
+            { key: "variables_screensavers", setting: "showAllScreensaversVariables" }
+        ];
+
         function onHomeyReady (Homey) {
-            setTimeout(() => {
-                init(Homey);
-            }, 1000);
-        }
+            const settings = Homey.getSettings();
+            const isVisible = ({ setting }) => settings[setting] !== false;
+            const list = document.getElementById("list");
+            const stats = document.getElementById("stats");
 
-        function getAppSetting (appSettings, key, defaultValue) {
-            return appSettings[key] || defaultValue;
-        }
+            function addElement (parent, tag, className, text) {
+                const el = document.createElement(tag);
+                el.className = className;
+                if (text !== undefined) el.textContent = text;
+                parent.appendChild(el);
+                return el;
+            }
 
-        function getAppSubSetting (appSettings, key, subKey, defaultValue) {
-            return getAppSetting(appSettings, key, {})[subKey] || defaultValue;
-        }
+            createWidget(Homey, {
+                icon: "unknown",
+                fixedHeight: settings.widgetAutoHeight === false ? Number(settings.widgetHeight) || 560 : null,
+                render (data, { t, counted, setBadge, setSummary, getLastCheck }) {
+                    const categories = CATEGORIES.filter(isVisible);
+                    // A flow with several problems counts once
+                    const problemCategories = categories.filter((c) => c.isProblem);
+                    const problems = new Set(problemCategories.flatMap((c) => data.results[c.key].map((item) => item.id))).size;
 
-        function getAppSettingLength (appSettings, key) {
-            return getAppSetting(appSettings, key, 0).length;
-        }
+                    if (!problemCategories.length) setSummary({ icon: "check", tone: "accent", title: t("check_title"), sub: getLastCheck() });
+                    else if (problems) setSummary({ icon: "alert", tone: "bad", title: counted("problems", problems), sub: getLastCheck() });
+                    else if (data.lastCheck) setSummary({ icon: "ok", tone: "ok", title: t("all_good"), sub: getLastCheck() });
+                    else setSummary({ icon: "unknown", title: t("never_checked"), sub: "" });
 
-        function init (Homey) {
-            const widgetSettings = Homey.getSettings();
-
-            Homey.api("GET", "/").then((response) => {
-                const appSettings = response;
-                const data = [
-                    {
-                        name: Homey.__("settings.flows.broken"),
-                        amount: getAppSettingLength(appSettings, "BROKEN"),
-                        show: widgetSettings.showBrokenFlows
-                    },
-                                        {
-                        name: Homey.__("settings.flows.broken_disabled"),
-                        amount: getAppSettingLength(appSettings, "BROKEN_DISABLED"),
-                        show: widgetSettings.showBrokenDisabledFlows
-                    },
-                    {
-                        name: Homey.__("settings.flows.disabled"),
-                        amount: getAppSettingLength(appSettings, "DISABLED"),
-                        show: widgetSettings.showDisabledFlows
-                    },
-                    {
-                        name: Homey.__("settings.flows.broken_variable"),
-                        amount: getAppSettingLength(appSettings, "BROKEN_VARIABLE"),
-                        show: widgetSettings.showBrokenVariables
-                    },
-                    {
-                        name: Homey.__("settings.flows.broken_schedules"),
-                        amount: getAppSettingLength(appSettings, "BROKEN_SCHEDULES"),
-                        show: widgetSettings.showBrokenSchedules
-                    },
-                    {
-                        name: Homey.__("settings.flows.unused_flows"),
-                        amount: getAppSettingLength(appSettings, "UNUSED_FLOWS"),
-                        show: widgetSettings.showUnusedFlows
-                    },
-                    {
-                        name: Homey.__("settings.flows.unused_logic"),
-                        amount: getAppSettingLength(appSettings, "UNUSED_LOGIC"),
-                        show: widgetSettings.showUnusedLogicVariables
-                    },
-                    {
-                        name: Homey.__("settings.all.flows"),
-                        amount: getAppSetting(appSettings, "ALL_FLOWS"),
-                        show: widgetSettings.showAllFlows
-                    },
-                    {
-                        name: Homey.__("settings.all.screensavers"),
-                        amount: getAppSetting(appSettings, "ALL_SCREENSAVERS", 0),
-                        show: widgetSettings.showAllScreensavers
-                    },
-                    {
-                        name: Homey.__("settings.all.variables"),
-                        amount: getAppSetting(appSettings, "ALL_VARIABLES", 0),
-                        show: widgetSettings.showAllVariablesInFlows
-                    },
-                    {
-                        name: Homey.__("settings.all.variables_logic"),
-                        amount: getAppSubSetting(appSettings, "ALL_VARIABLES_OBJ", "logic", 0),
-                        show: widgetSettings.showAllLogicVariables
-                    },
-                    {
-                        name: Homey.__("settings.all.variables_device"),
-                        amount: getAppSubSetting(appSettings, "ALL_VARIABLES_OBJ", "device", 0),
-                        show: widgetSettings.showAllDevicesVariables
-                    },
-                    {
-                        name: Homey.__("settings.all.variables_app"),
-                        amount: getAppSubSetting(appSettings, "ALL_VARIABLES_OBJ", "app", 0),
-                        show: widgetSettings.showAllAppsVariables
-                    },
-                    {
-                        name: Homey.__("settings.all.variables_bl"),
-                        amount: getAppSubSetting(appSettings, "ALL_VARIABLES_OBJ", "bl", 0),
-                        show: widgetSettings.showAllBetterLogicVariables
-                    },
-                    {
-                        name: Homey.__("settings.all.variables_fu"),
-                        amount: getAppSubSetting(appSettings, "ALL_VARIABLES_OBJ", "fu", 0),
-                        show: widgetSettings.showAllFlowUtilitiesVariables
-                    },
-                    {
-                        name: Homey.__("settings.all.variables_screensavers"),
-                        amount: getAppSubSetting(appSettings, "ALL_VARIABLES_OBJ", "screensavers", 0),
-                        show: widgetSettings.showAllScreensaversVariables
+                    list.textContent = "";
+                    for (const { key, title, icon, tone } of categories) {
+                        const amount = data.results[key].length;
+                        const row = addElement(list, "div", "item");
+                        setBadge(addElement(row, "span", ""), icon, amount ? tone : "");
+                        addElement(addElement(row, "div", "who"), "div", "name", Homey.__(`settings.flows.${title}`));
+                        addElement(row, "span", `chip ${amount ? `tone-${tone}` : ""}`, amount);
                     }
-                ];
 
-                // render table  in tbody based on data
-                const tbody = document.querySelector('tbody')
-                tbody.innerHTML = ''
-
-                for (const row of data) {
-                    if (row.show) {
-                        const tr = document.createElement('tr')
-                        tbody.appendChild(tr)
-
-                        const tdName = document.createElement('td')
-                        tdName.textContent = row.name
-                        tr.appendChild(tdName)
-
-                        const tdAmount = document.createElement('td')
-                        tdAmount.textContent = row.amount
-                        tr.appendChild(tdAmount)
+                    stats.textContent = "";
+                    for (const { key } of STATS.filter(isVisible)) {
+                        const row = addElement(stats, "div", `stat ${key.includes("_") ? "nested" : ""}`);
+                        // The settings page uses the same texts, with dashes to indent them
+                        addElement(row, "span", "", Homey.__(`settings.all.${key}`).replace(/^-+ */, ""));
+                        addElement(row, "b", "", data.totals[key]);
                     }
                 }
-
-                const table = document.querySelector('table')
-                Homey.ready({ height: widgetSettings.widgetAutoHeight ? table.offsetHeight : widgetSettings.widgetHeight });
-            }).catch((error) => {
-                console.error(error);
             });
         }
     </script>

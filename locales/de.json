@@ -78,5 +78,27 @@
       "title": "Flows mit Variablen",
       "description": "Überblick über logische Variablen, die pro Flow verwendet werden"
     }
+  },
+  "widgets": {
+    "all_good": "Alles funktioniert",
+    "never_checked": "Noch nicht geprüft",
+    "last_check": "Letzte Prüfung: __time__",
+    "just_now": "gerade eben",
+    "minutes_ago": "vor __count__ Min.",
+    "hours_ago": "vor __count__ Std.",
+    "problems_one": "1 Problem",
+    "problems_other": "__count__ Probleme",
+    "cleanup_one": "1 Eintrag zum Aufräumen",
+    "cleanup_other": "__count__ Einträge zum Aufräumen",
+    "nothing_to_clean": "Nichts aufzuräumen",
+    "more": "+__count__ weitere",
+    "broken": "Beschädigt",
+    "broken_variable": "Beschädigte Variable",
+    "disabled": "Deaktiviert",
+    "unused": "Ungenutzt",
+    "check_title": "Flow-Prüfung",
+    "check_now": "Jetzt prüfen",
+    "checking": "Wird geprüft...",
+    "error": "Ergebnisse konnten nicht geladen werden"
   }
 }

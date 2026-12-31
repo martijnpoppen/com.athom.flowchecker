@@ -1,0 +1,153 @@
+{
+  "name": {
+    "en": "FlowChecker Cleanup",
+    "nl": "FlowChecker Opruimen",
+    "de": "FlowChecker Aufräumen",
+    "sv": "FlowChecker Rensa"
+  },
+  "settings": [
+    {
+      "id": "showUnusedFlows",
+      "type": "checkbox",
+      "value": true,
+      "title": {
+        "en": "Show unused flows",
+        "nl": "Toon ongebruikte flows",
+        "de": "Unbenutzte Flows anzeigen",
+        "fr": "Afficher les flows inutilisés",
+        "it": "Mostra flussi non utilizzati",
+        "sv": "Visa oanvända flöden",
+        "no": "Vis ubrukte flows",
+        "es": "Mostrar flujos no utilizados",
+        "da": "Vis ubrugte flows",
+        "ru": "Показать неиспользуемые потоки",
+        "pl": "Pokaż nieużywane przepływy",
+        "ko": "사용되지 않는 플로우 표시"
+      }
+    },
+    {
+      "id": "showUnusedLogicVariables",
+      "type": "checkbox",
+      "value": true,
+      "title": {
+        "en": "Show unused logic variables",
+        "nl": "Toon ongebruikte logische variabelen",
+        "de": "Unbenutzte Logikvariablen anzeigen",
+        "fr": "Afficher les variables logiques inutilisées",
+        "it": "Mostra variabili logiche non utilizzate",
+        "sv": "Visa oanvända logiska variabler",
+        "no": "Vis ubrukte logiske variabler",
+        "es": "Mostrar variables lógicas no utilizadas",
+        "da": "Vis ubrugte logiske variabler",
+        "ru": "Показать неиспользуемые логические переменные",
+        "pl": "Pokaż nieużywane zmienne logiczne",
+        "ko": "사용되지 않는 논리 변수 표시"
+      }
+    },
+    {
+      "id": "showDisabledFlows",
+      "type": "checkbox",
+      "value": true,
+      "title": {
+        "en": "Show disabled flows",
+        "nl": "Toon uitgeschakelde flows",
+        "de": "Deaktivierte Flows anzeigen",
+        "fr": "Afficher les flows désactivés",
+        "it": "Mostra flussi disabilitati",
+        "sv": "Visa inaktiverade flöden",
+        "no": "Vis deaktiverte flows",
+        "es": "Mostrar flujos deshabilitados",
+        "da": "Vis deaktiverede flows",
+        "ru": "Показать отключенные потоки",
+        "pl": "Pokaż wyłączone przepływy",
+        "ko": "비활성화된 플로우 표시"
+      }
+    },
+    {
+      "id": "maxItems",
+      "type": "number",
+      "value": 5,
+      "min": 1,
+      "max": 50,
+      "title": {
+        "en": "Maximum number of items",
+        "nl": "Maximaal aantal items",
+        "de": "Maximale Anzahl Einträge",
+        "sv": "Max antal objekt"
+      }
+    },
+    {
+      "id": "color",
+      "type": "dropdown",
+      "value": "neutral",
+      "title": {
+        "en": "Color",
+        "nl": "Kleur",
+        "de": "Farbe",
+        "sv": "Färg"
+      },
+      "values": [
+        {
+          "id": "neutral",
+          "title": {
+            "en": "Neutral",
+            "nl": "Neutraal",
+            "de": "Neutral",
+            "sv": "Neutral"
+          }
+        },
+        {
+          "id": "blue",
+          "title": {
+            "en": "Blue",
+            "nl": "Blauw",
+            "de": "Blau",
+            "sv": "Blå"
+          }
+        },
+        {
+          "id": "green",
+          "title": {
+            "en": "Green",
+            "nl": "Groen",
+            "de": "Grün",
+            "sv": "Grön"
+          }
+        },
+        {
+          "id": "orange",
+          "title": {
+            "en": "Orange",
+            "nl": "Oranje",
+            "de": "Orange",
+            "sv": "Orange"
+          }
+        },
+        {
+          "id": "red",
+          "title": {
+            "en": "Red",
+            "nl": "Rood",
+            "de": "Rot",
+            "sv": "Röd"
+          }
+        },
+        {
+          "id": "purple",
+          "title": {
+            "en": "Purple",
+            "nl": "Paars",
+            "de": "Lila",
+            "sv": "Lila"
+          }
+        }
+      ]
+    }
+  ],
+  "api": {
+    "getData": {
+      "method": "GET",
+      "path": "/"
+    }
+  }
+}

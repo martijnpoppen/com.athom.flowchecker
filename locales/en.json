@@ -79,5 +79,27 @@
       "title": "Flows with Variables",
       "description": "Overview of Logic variables used per flow"
     }
+  },
+  "widgets": {
+    "all_good": "Everything works",
+    "never_checked": "Not checked yet",
+    "last_check": "Last check: __time__",
+    "just_now": "just now",
+    "minutes_ago": "__count__ min ago",
+    "hours_ago": "__count__ hr ago",
+    "problems_one": "1 problem",
+    "problems_other": "__count__ problems",
+    "cleanup_one": "1 item to clean up",
+    "cleanup_other": "__count__ items to clean up",
+    "nothing_to_clean": "Nothing to clean up",
+    "more": "+__count__ more",
+    "broken": "Broken",
+    "broken_variable": "Broken variable",
+    "disabled": "Disabled",
+    "unused": "Unused",
+    "check_title": "Flow check",
+    "check_now": "Check now",
+    "checking": "Checking...",
+    "error": "Could not load the results"
   }
 }
