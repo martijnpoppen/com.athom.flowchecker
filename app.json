@@ -657,6 +657,75 @@
         "de": "FlowChecker Jetzt prüfen",
         "sv": "FlowChecker Kontrollera nu"
       },
+      "settings": [
+        {
+          "id": "color",
+          "type": "dropdown",
+          "value": "neutral",
+          "title": {
+            "en": "Color",
+            "nl": "Kleur",
+            "de": "Farbe",
+            "sv": "Färg"
+          },
+          "values": [
+            {
+              "id": "neutral",
+              "title": {
+                "en": "Neutral",
+                "nl": "Neutraal",
+                "de": "Neutral",
+                "sv": "Neutral"
+              }
+            },
+            {
+              "id": "blue",
+              "title": {
+                "en": "Blue",
+                "nl": "Blauw",
+                "de": "Blau",
+                "sv": "Blå"
+              }
+            },
+            {
+              "id": "green",
+              "title": {
+                "en": "Green",
+                "nl": "Groen",
+                "de": "Grün",
+                "sv": "Grön"
+              }
+            },
+            {
+              "id": "orange",
+              "title": {
+                "en": "Orange",
+                "nl": "Oranje",
+                "de": "Orange",
+                "sv": "Orange"
+              }
+            },
+            {
+              "id": "red",
+              "title": {
+                "en": "Red",
+                "nl": "Rood",
+                "de": "Rot",
+                "sv": "Röd"
+              }
+            },
+            {
+              "id": "purple",
+              "title": {
+                "en": "Purple",
+                "nl": "Paars",
+                "de": "Lila",
+                "sv": "Lila"
+              }
+            }
+          ]
+        }
+      ],
       "api": {
         "getData": {
           "method": "GET",
@@ -667,8 +736,7 @@
           "path": "/"
         }
       },
-      "id": "check-now",
-      "settings": []
+      "id": "check-now"
     },
     "cleanup-list": {
       "name": {
@@ -742,11 +810,78 @@
           "min": 1,
           "max": 50,
           "title": {
-            "en": "Maximum items per category",
-            "nl": "Maximaal aantal items per categorie",
-            "de": "Maximale Anzahl pro Kategorie",
-            "sv": "Max antal per kategori"
+            "en": "Maximum number of items",
+            "nl": "Maximaal aantal items",
+            "de": "Maximale Anzahl Einträge",
+            "sv": "Max antal objekt"
           }
+        },
+        {
+          "id": "color",
+          "type": "dropdown",
+          "value": "neutral",
+          "title": {
+            "en": "Color",
+            "nl": "Kleur",
+            "de": "Farbe",
+            "sv": "Färg"
+          },
+          "values": [
+            {
+              "id": "neutral",
+              "title": {
+                "en": "Neutral",
+                "nl": "Neutraal",
+                "de": "Neutral",
+                "sv": "Neutral"
+              }
+            },
+            {
+              "id": "blue",
+              "title": {
+                "en": "Blue",
+                "nl": "Blauw",
+                "de": "Blau",
+                "sv": "Blå"
+              }
+            },
+            {
+              "id": "green",
+              "title": {
+                "en": "Green",
+                "nl": "Groen",
+                "de": "Grün",
+                "sv": "Grön"
+              }
+            },
+            {
+              "id": "orange",
+              "title": {
+                "en": "Orange",
+                "nl": "Oranje",
+                "de": "Orange",
+                "sv": "Orange"
+              }
+            },
+            {
+              "id": "red",
+              "title": {
+                "en": "Red",
+                "nl": "Rood",
+                "de": "Rot",
+                "sv": "Röd"
+              }
+            },
+            {
+              "id": "purple",
+              "title": {
+                "en": "Purple",
+                "nl": "Paars",
+                "de": "Lila",
+                "sv": "Lila"
+              }
+            }
+          ]
         }
       ],
       "api": {
@@ -827,6 +962,73 @@
             "pl": "Wysokość widżetu w pikselach (ta opcja jest używana tylko wtedy, gdy opcja „Automatyczna wysokość widżetu” jest wyłączona)",
             "ko": "픽셀 단위의 위젯 높이 ('위젯 자동 높이'가 비활성화된 경우에만 사용되는 설정)"
           }
+        },
+        {
+          "id": "color",
+          "type": "dropdown",
+          "value": "neutral",
+          "title": {
+            "en": "Color",
+            "nl": "Kleur",
+            "de": "Farbe",
+            "sv": "Färg"
+          },
+          "values": [
+            {
+              "id": "neutral",
+              "title": {
+                "en": "Neutral",
+                "nl": "Neutraal",
+                "de": "Neutral",
+                "sv": "Neutral"
+              }
+            },
+            {
+              "id": "blue",
+              "title": {
+                "en": "Blue",
+                "nl": "Blauw",
+                "de": "Blau",
+                "sv": "Blå"
+              }
+            },
+            {
+              "id": "green",
+              "title": {
+                "en": "Green",
+                "nl": "Groen",
+                "de": "Grün",
+                "sv": "Grön"
+              }
+            },
+            {
+              "id": "orange",
+              "title": {
+                "en": "Orange",
+                "nl": "Oranje",
+                "de": "Orange",
+                "sv": "Orange"
+              }
+            },
+            {
+              "id": "red",
+              "title": {
+                "en": "Red",
+                "nl": "Rood",
+                "de": "Rot",
+                "sv": "Röd"
+              }
+            },
+            {
+              "id": "purple",
+              "title": {
+                "en": "Purple",
+                "nl": "Paars",
+                "de": "Lila",
+                "sv": "Lila"
+              }
+            }
+          ]
         },
         {
           "id": "showBrokenFlows",
@@ -1134,7 +1336,7 @@
         }
       ],
       "api": {
-        "getSettings": {
+        "getData": {
           "method": "GET",
           "path": "/"
         }
@@ -1232,10 +1434,10 @@
           "min": 1,
           "max": 50,
           "title": {
-            "en": "Maximum items per category",
-            "nl": "Maximaal aantal items per categorie",
-            "de": "Maximale Anzahl pro Kategorie",
-            "sv": "Max antal per kategori"
+            "en": "Maximum number of items",
+            "nl": "Maximaal aantal items",
+            "de": "Maximale Anzahl Einträge",
+            "sv": "Max antal objekt"
           }
         }
       ],

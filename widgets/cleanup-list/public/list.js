@@ -1,11 +1,33 @@
-// Shared by the problem-list and cleanup-list widgets (a widget can only load files from its own public folder).
-// Each widget calls initList() with its categories: { key, setting, title, type }
-function initList(Homey, categories, emptyText) {
+// The same in the problem-list and cleanup-list widgets.
+// categories: { key, setting, type, tone, chips }, a chip is a key in the translations.
+function createListWidget(Homey, { categories, icon, tone, title, empty }) {
   const settings = Homey.getSettings();
-  const list = document.getElementById("list");
   const visible = categories.filter((category) => settings[category.setting] !== false);
   const maxItems = Math.max(1, Number(settings.maxItems) || 5);
-  let isReady = false;
+  const list = document.getElementById("list");
+
+  function getUrl({ type, item }, homeyId) {
+    if (type === "logic") return null;
+    const path = type === "schedule" ? "schedules" : item.advanced ? "advanced-flows" : "flows";
+    return `https://my.homey.app/homeys/${homeyId}/automations/${path}/${encodeURIComponent(item.id)}`;
+  }
+
+  // One row per flow, schedule or variable, also when it's in more than one category
+  function getRows(results, t) {
+    const rows = new Map();
+
+    for (const category of visible) {
+      for (const item of results[category.key]) {
+        if (!rows.has(item.id)) rows.set(item.id, { item, type: category.type, tone: category.tone, chips: [] });
+        const { chips } = rows.get(item.id);
+
+        category.chips.forEach((chip) => chips.push({ text: t(chip), tone: category.tone }));
+        if (item.reason) chips.push({ text: item.reason, tone: category.chips.length ? "" : category.tone });
+      }
+    }
+
+    return [...rows.values()];
+  }
 
   function addElement(parent, tag, className, text) {
     const el = document.createElement(tag);
@@ -15,59 +37,32 @@ function initList(Homey, categories, emptyText) {
     return el;
   }
 
-  function getUrl(type, item, homeyId) {
-    if (type === "logic") return null;
-    const path = type === "schedule" ? "schedules" : item.advanced ? "advanced-flows" : "flows";
-    return `https://my.homey.app/homeys/${homeyId}/automations/${path}/${encodeURIComponent(item.id)}`;
-  }
+  createWidget(Homey, {
+    icon,
+    render(data, { t, counted, setBadge, setSummary, getLastCheck }) {
+      const rows = getRows(data.results, t);
 
-  function renderItem(type, item, homeyId) {
-    const url = getUrl(type, item, homeyId);
-    const row = addElement(list, url ? "button" : "div", "item");
-    addElement(row, "span", "name", item.name);
+      if (rows.length) setSummary({ icon, tone, title: counted(title, rows.length), sub: getLastCheck() });
+      else if (data.lastCheck) setSummary({ icon: "ok", tone: "ok", title: t(empty), sub: getLastCheck() });
+      else setSummary({ icon: "unknown", title: t("never_checked"), sub: "" });
 
-    const details = [item.folder, item.reason].filter(Boolean).join(" · ");
-    if (details) addElement(row, "span", "details homey-text-small-light", details);
+      list.textContent = "";
 
-    if (url) row.addEventListener("click", () => Homey.popup(url));
-  }
+      for (const row of rows.slice(0, maxItems)) {
+        const url = getUrl(row, data.homeyId);
+        const el = addElement(list, url ? "button" : "div", "item");
+        if (url) el.addEventListener("click", () => Homey.popup(url));
 
-  function render(data) {
-    list.textContent = "";
+        setBadge(addElement(el, "span", ""), row.type, row.tone);
+        const who = addElement(el, "div", "who");
+        addElement(who, "div", "name", row.item.name);
 
-    for (const { key, title, type } of visible) {
-      const items = data.results[key];
-      if (!items.length) continue;
+        const chips = [...row.chips, ...(row.item.folder ? [{ text: row.item.folder, tone: "" }] : [])];
+        const chipList = addElement(who, "div", "chips");
+        chips.forEach((chip) => addElement(chipList, "span", `chip ${chip.tone ? `tone-${chip.tone}` : ""}`, chip.text));
+      }
 
-      const header = addElement(list, "div", "header");
-      addElement(header, "span", "", Homey.__(title));
-      addElement(header, "span", "count", items.length);
-
-      items.slice(0, maxItems).forEach((item) => renderItem(type, item, data.homeyId));
-      if (items.length > maxItems) addElement(list, "div", "more homey-text-small-light", `+${items.length - maxItems} ${Homey.__("widgets.more")}`);
+      if (rows.length > maxItems) addElement(list, "div", "item sub", t("more", { count: rows.length - maxItems }));
     }
-
-    if (!list.children.length) addElement(list, "div", "empty", Homey.__(data.lastCheck ? emptyText : "widgets.never_checked"));
-  }
-
-  function resize() {
-    const height = Math.ceil(document.body.getBoundingClientRect().height);
-    if (isReady) return Homey.setHeight(height);
-    isReady = true;
-    Homey.ready({ height });
-  }
-
-  function refresh() {
-    return Homey.api("GET", "/", undefined)
-      .then(render)
-      .catch((error) => {
-        console.error(error);
-        list.textContent = "";
-        addElement(list, "div", "empty", Homey.__("widgets.error"));
-      })
-      .then(resize);
-  }
-
-  Homey.on("check_finished", refresh);
-  refresh();
+  });
 }

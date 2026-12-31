@@ -89,10 +89,10 @@
       "min": 1,
       "max": 50,
       "title": {
-        "en": "Maximum items per category",
-        "nl": "Maximaal aantal items per categorie",
-        "de": "Maximale Anzahl pro Kategorie",
-        "sv": "Max antal per kategori"
+        "en": "Maximum number of items",
+        "nl": "Maximaal aantal items",
+        "de": "Maximale Anzahl Einträge",
+        "sv": "Max antal objekt"
       }
     }
   ],

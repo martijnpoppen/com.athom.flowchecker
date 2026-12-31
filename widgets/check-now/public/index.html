@@ -3,76 +3,51 @@
 
 <head>
     <meta charset="utf-8">
-    <style>
-        #check {
-            display: block;
-            box-sizing: border-box;
-            width: 100%;
-            height: 44px;
-            border: 0;
-            border-radius: var(--homey-border-radius-small);
-            background-color: var(--homey-color-blue);
-            color: var(--homey-text-color-white);
-            font-family: inherit;
-            font-size: var(--homey-font-size-default);
-            font-weight: var(--homey-font-weight-medium);
-            cursor: pointer;
-        }
-
-        #check:disabled {
-            opacity: 0.5;
-            cursor: default;
-        }
-
-        #last-check {
-            margin-top: var(--homey-su-2);
-            text-align: center;
-        }
-    </style>
+    <link rel="stylesheet" href="./widget.css">
 </head>
 
-<body class="homey-widget">
-    <button id="check" type="button"></button>
-    <div id="last-check" class="homey-text-small-light"></div>
+<body>
+    <div class="wrap" id="wrap">
+        <div class="summary">
+            <span class="badge" id="badge"></span>
+            <div class="who">
+                <div class="title" id="title"></div>
+                <div class="sub" id="sub"></div>
+            </div>
+            <button class="action" id="check" type="button"></button>
+        </div>
+    </div>
 
+    <script src="./widget.js"></script>
     <script>
         const POLL_INTERVAL = 5000;
 
         function onHomeyReady (Homey) {
             const button = document.getElementById("check");
-            const text = document.getElementById("last-check");
             let pollTimer = null;
+            let widget = null;
 
-            function render ({ isChecking, lastCheck }) {
-                button.disabled = isChecking;
-                button.textContent = Homey.__(isChecking ? "widgets.checking" : "widgets.check_now");
-                text.textContent = lastCheck ? `${Homey.__("widgets.last_check")}: ${new Date(lastCheck).toLocaleString([], { dateStyle: "short", timeStyle: "short" })}` : Homey.__("widgets.never_checked");
+            createWidget(Homey, {
+                icon: "check",
+                render (data, w) {
+                    widget = w;
+                    w.setSummary({ icon: "check", tone: "accent", title: w.t(data.isChecking ? "checking" : "check_title"), sub: w.getLastCheck() });
+                    document.getElementById("badge").classList.toggle("busy", data.isChecking);
+                    button.disabled = data.isChecking;
+                    button.textContent = w.t("check_now");
 
-                // Fallback for when the event is missed, e.g. because the app restarted
-                clearTimeout(pollTimer);
-                if (isChecking) pollTimer = setTimeout(() => load("GET"), POLL_INTERVAL);
-            }
-
-            function load (method) {
-                return Homey.api(method, "/", method === "POST" ? {} : undefined)
-                    .then(render)
-                    .catch((error) => {
-                        console.error(error);
-                        clearTimeout(pollTimer);
-                        button.disabled = false;
-                        button.textContent = Homey.__("widgets.check_now");
-                        text.textContent = Homey.__("widgets.error");
-                    });
-            }
-
-            button.addEventListener("click", () => {
-                Homey.hapticFeedback();
-                button.disabled = true;
-                load("POST");
+                    // Fallback for when the event is missed, e.g. because the app restarted
+                    clearTimeout(pollTimer);
+                    if (data.isChecking) pollTimer = setTimeout(() => w.load(), POLL_INTERVAL);
+                }
             });
 
-            Homey.on("check_finished", () => load("GET"));
-            load("GET").then(() => Homey.ready({ height: 104 }));
+            button.addEventListener("click", () => {
+                if (!widget) return;
+                Homey.hapticFeedback();
+                button.disabled = true;
+                widget.load("POST");
+            });
         }
     </script>
 </body>

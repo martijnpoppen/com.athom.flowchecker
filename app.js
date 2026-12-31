@@ -485,7 +485,14 @@ class App extends Homey.App {
       results[key] = [...items.values()].map(({ id, name, folder, advanced, logicMessage }) => ({ id, name, folder, advanced, reason: logicMessage }));
     }
 
-    return { results, homeyId: appSettings.HOMEY_ID, lastCheck: appSettings.LAST_CHECK || null, isChecking: !!this._isChecking };
+    const variables = appSettings.ALL_VARIABLES_OBJ || {};
+    const totals = { flows: appSettings.ALL_FLOWS || 0, screensavers: appSettings.ALL_SCREENSAVERS || 0, variables: appSettings.ALL_VARIABLES || 0 };
+
+    for (const type of ["logic", "device", "app", "bl", "fu", "screensavers"]) {
+      totals[`variables_${type}`] = variables[type] || 0;
+    }
+
+    return { results, totals, homeyId: appSettings.HOMEY_ID, lastCheck: appSettings.LAST_CHECK || null, isChecking: !!this._isChecking };
   }
 
   async logicChecks() {
