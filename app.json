@@ -1028,6 +1028,75 @@
           }
         },
         {
+          "id": "size",
+          "type": "dropdown",
+          "value": "compact",
+          "title": {
+            "en": "Size",
+            "nl": "Grootte",
+            "de": "Größe",
+            "fr": "Taille",
+            "it": "Dimensione",
+            "sv": "Storlek",
+            "no": "Størrelse",
+            "es": "Tamaño",
+            "da": "Størrelse",
+            "ru": "Размер",
+            "pl": "Rozmiar",
+            "ko": "크기"
+          },
+          "hint": {
+            "en": "Large is higher. Without 'Widget auto height' you may have to increase the widget height",
+            "nl": "Groot is hoger. Zonder 'Widget automatische hoogte' moet je de widgethoogte misschien vergroten",
+            "de": "Groß ist höher. Ohne 'Widget-Autohöhe' musst du die Widget-Höhe eventuell vergrößern",
+            "fr": "Grand est plus haut. Sans 'Hauteur automatique du widget', il faudra peut-être augmenter la hauteur du widget",
+            "it": "Grande è più alto. Senza 'Altezza automatica del widget' potrebbe essere necessario aumentare l'altezza del widget",
+            "sv": "Stor är högre. Utan 'Widget automatisk höjd' kan du behöva öka widgethöjden",
+            "no": "Stor er høyere. Uten 'Widget automatisk høyde' må du kanskje øke widgethøyden",
+            "es": "Grande es más alto. Sin 'Altura automática del widget' puede que tengas que aumentar la altura del widget",
+            "da": "Stor er højere. Uden 'Widget automatisk højde' skal du måske øge widgethøjden",
+            "ru": "Большой размер выше. Без 'Автоматическая высота виджета' может потребоваться увеличить высоту виджета",
+            "pl": "Duży jest wyższy. Bez opcji „Automatyczna wysokość widżetu” może być konieczne zwiększenie wysokości widżetu",
+            "ko": "크게는 높이가 더 높습니다. '위젯 자동 높이'를 사용하지 않으면 위젯 높이를 늘려야 할 수 있습니다"
+          },
+          "values": [
+            {
+              "id": "compact",
+              "title": {
+                "en": "Compact",
+                "nl": "Compact",
+                "de": "Kompakt",
+                "fr": "Compact",
+                "it": "Compatto",
+                "sv": "Kompakt",
+                "no": "Kompakt",
+                "es": "Compacto",
+                "da": "Kompakt",
+                "ru": "Компактный",
+                "pl": "Kompaktowy",
+                "ko": "작게"
+              }
+            },
+            {
+              "id": "large",
+              "title": {
+                "en": "Large",
+                "nl": "Groot",
+                "de": "Groß",
+                "fr": "Grand",
+                "it": "Grande",
+                "sv": "Stor",
+                "no": "Stor",
+                "es": "Grande",
+                "da": "Stor",
+                "ru": "Большой",
+                "pl": "Duży",
+                "ko": "크게"
+              }
+            }
+          ]
+        },
+        {
           "id": "color",
           "type": "dropdown",
           "value": "neutral",

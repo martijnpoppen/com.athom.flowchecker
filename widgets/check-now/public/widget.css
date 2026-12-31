@@ -233,6 +233,15 @@ button:disabled {
   padding-left: 14px;
 }
 
+/* Shows long names on two lines */
+.large .name {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-height: 18px;
+  white-space: normal;
+}
+
 .action {
   flex: none;
   padding: 9px 14px;

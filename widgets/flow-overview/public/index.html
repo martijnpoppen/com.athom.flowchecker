@@ -48,6 +48,8 @@
             const settings = Homey.getSettings();
             // New rows are off by default, so existing widgets keep their size
             const isVisible = ({ setting, defaultOff }) => (defaultOff ? settings[setting] === true : settings[setting] !== false);
+            // Compact is the default, so existing widgets keep their size
+            document.getElementById("wrap").className = `wrap ${settings.size === "large" ? "large" : "compact"}`;
             const list = document.getElementById("list");
             const stats = document.getElementById("stats");
 
