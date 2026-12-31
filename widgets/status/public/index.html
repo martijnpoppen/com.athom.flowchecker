@@ -21,14 +21,22 @@
     <script>
         const CATEGORIES = {
             showBrokenFlows: "BROKEN",
-            showBrokenDisabledFlows: "BROKEN_DISABLED",
             showBrokenVariables: "BROKEN_VARIABLE",
             showBrokenSchedules: "BROKEN_SCHEDULES"
         };
 
+        // Off by default, disabled flows don't run
+        const DISABLED_CATEGORIES = {
+            showBrokenDisabledFlows: "BROKEN_DISABLED",
+            showBrokenVariablesDisabled: "BROKEN_VARIABLE_DISABLED"
+        };
+
         function onHomeyReady (Homey) {
             const settings = Homey.getSettings();
-            const keys = Object.keys(CATEGORIES).filter((id) => settings[id] !== false).map((id) => CATEGORIES[id]);
+            const keys = [
+                ...Object.keys(CATEGORIES).filter((id) => settings[id] !== false).map((id) => CATEGORIES[id]),
+                ...Object.keys(DISABLED_CATEGORIES).filter((id) => settings[id] === true).map((id) => DISABLED_CATEGORIES[id])
+            ];
 
             createWidget(Homey, {
                 icon: "unknown",

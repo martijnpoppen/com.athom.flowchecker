@@ -28,7 +28,7 @@
     {
       "id": "showBrokenDisabledFlows",
       "type": "checkbox",
-      "value": true,
+      "value": false,
       "title": {
         "en": "Show broken disabled flows",
         "nl": "Toon defecte uitgeschakelde flows",
@@ -61,6 +61,17 @@
         "ru": "Показать сломанные переменные",
         "pl": "Pokaż zepsute zmienne",
         "ko": "고장난 변수 표시"
+      }
+    },
+    {
+      "id": "showBrokenVariablesDisabled",
+      "type": "checkbox",
+      "value": false,
+      "title": {
+        "en": "Show disabled flows with broken variables",
+        "nl": "Toon uitgeschakelde flows met kapotte variabelen",
+        "de": "Deaktivierte Flows mit beschädigten Variablen anzeigen",
+        "sv": "Visa inaktiva flows med trasiga variabler"
       }
     },
     {

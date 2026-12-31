@@ -1,8 +1,8 @@
 // The same in the problem-list and cleanup-list widgets.
-// categories: { key, setting, type, tone, chips }, a chip is a key in the translations.
+// categories: { key, setting, type, tone, chips, defaultOff }, a chip is a key in the translations.
 function createListWidget(Homey, { categories, icon, tone, title, empty }) {
   const settings = Homey.getSettings();
-  const visible = categories.filter((category) => settings[category.setting] !== false);
+  const visible = categories.filter((category) => (category.defaultOff ? settings[category.setting] === true : settings[category.setting] !== false));
   const maxItems = Math.max(1, Number(settings.maxItems) || 5);
   const list = document.getElementById("list");
 
@@ -21,7 +21,10 @@ function createListWidget(Homey, { categories, icon, tone, title, empty }) {
         if (!rows.has(item.id)) rows.set(item.id, { item, type: category.type, tone: category.tone, chips: [] });
         const { chips } = rows.get(item.id);
 
-        category.chips.forEach((chip) => chips.push({ text: t(chip), tone: category.tone }));
+        category.chips
+          .map((chip) => t(chip))
+          .filter((text) => !chips.some((chip) => chip.text === text))
+          .forEach((text) => chips.push({ text, tone: category.tone }));
         if (item.reason) chips.push({ text: item.reason, tone: category.chips.length ? "" : category.tone });
       }
     }

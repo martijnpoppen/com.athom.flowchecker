@@ -34,6 +34,7 @@
       "broken_disabled": "Broken disabled flows",
       "disabled": "Disabled flows",
       "broken_variable": "Flows with broken variable",
+      "broken_variable_disabled": "Disabled flows with broken variable",
       "broken_schedules": "Broken schedules",
       "unused_flows": "Unused flows",
       "unused_flows_description": "Unused flows or flows with a 'This flow has started' trigger",
@@ -52,7 +53,7 @@
     },
     "filtered_folders": {
       "title": "Excluded folders",
-      "description": "Flows in these folders are not checked.",
+      "description": "Flows in these folders and their subfolders are not checked.",
       "empty": "The folders show up here after the first check."
     },
     "variables": {

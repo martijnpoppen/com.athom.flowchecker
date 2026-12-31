@@ -1,6 +1,6 @@
 module.exports = {
     async settings({ homey, body }){
-        return homey.app.updateSettings( body );
+        return homey.app.saveSettings( body );
     },
 
     async check({ homey }){
