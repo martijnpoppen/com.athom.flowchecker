@@ -4,6 +4,7 @@ const Homey = require("homey");
 const { HomeyAPI } = require("homey-api");
 const flowConditions = require("./lib/flows/conditions");
 const flowActions = require("./lib/flows/actions");
+const { getScheduleName, getScheduleReferences, getScheduleDefect } = require("./lib/schedules");
 const { sleep, flattenObj, replaceLast, get } = require("./lib/helpers");
 
 const _settingsKey = `${Homey.manifest.id}.settings`;
@@ -102,6 +103,17 @@ class App extends Homey.App {
           );
         }
 
+        if (!("BROKEN_SCHEDULES" in appSettings)) {
+          await this.updateSettings(
+            {
+              BROKEN_SCHEDULES: [],
+              NOTIFICATION_BROKEN_SCHEDULES: true,
+              CHECK_BROKEN_SCHEDULES: true
+            },
+            false
+          );
+        }
+
         if (!("NOTIFICATION_FIXED" in appSettings)) {
           await this.updateSettings(
             {
@@ -140,6 +152,7 @@ class App extends Homey.App {
           BROKEN_DISABLED: [],
           DISABLED: [],
           BROKEN_VARIABLE: [],
+          BROKEN_SCHEDULES: [],
           UNUSED_FLOWS: [],
           UNUSED_LOGIC: [],
           NOTIFICATION_BROKEN: true,
@@ -150,6 +163,8 @@ class App extends Homey.App {
           CHECK_DISABLED: true,
           NOTIFICATION_BROKEN_VARIABLE: true,
           CHECK_BROKEN_VARIABLE: true,
+          NOTIFICATION_BROKEN_SCHEDULES: true,
+          CHECK_BROKEN_SCHEDULES: true,
           NOTIFICATION_UNUSED_FLOWS: false,
           CHECK_UNUSED_FLOWS: true,
           NOTIFICATION_UNUSED_LOGIC: false,
@@ -227,6 +242,11 @@ class App extends Homey.App {
       title: this.homey.__("settings.flows.broken_variable")
     });
 
+    this.token_BROKEN_SCHEDULES = await this.homey.flow.createToken("token_BROKEN_SCHEDULES", {
+      type: "number",
+      title: this.homey.__("settings.flows.broken_schedules")
+    });
+
     this.token_ALL_VARIABLES = await this.homey.flow.createToken("token_ALL_VARIABLES", {
       type: "number",
       title: this.homey.__("settings.all.variables")
@@ -256,6 +276,7 @@ class App extends Homey.App {
     await this.token_BROKEN_DISABLED.setValue(appSettings.BROKEN_DISABLED.length);
     await this.token_DISABLED.setValue(appSettings.DISABLED.length);
     await this.token_BROKEN_VARIABLE.setValue(appSettings.BROKEN_VARIABLE.length);
+    await this.token_BROKEN_SCHEDULES.setValue(appSettings.BROKEN_SCHEDULES.length);
     await this.token_ALL_VARIABLES.setValue(appSettings.ALL_VARIABLES);
     await this.token_ALL_FLOWS.setValue(appSettings.ALL_FLOWS);
     await this.token_ALL_SCREENSAVERS.setValue(appSettings.ALL_SCREENSAVERS);
@@ -291,10 +312,14 @@ class App extends Homey.App {
     await this._api.flowtoken.connect();
     await sleep(2000);
 
+    // A failed call returns an empty list, which would make everything look broken or fixed
+    this.failedCalls = new Set();
+
     // Fill all caches
     this.API_DATA.FLOWTOKENS = Object.values(
       await this._api.flowtoken.getFlowTokens().catch((e) => {
         console.log(e);
+        this.failedCalls.add("FLOWTOKENS");
         return {};
       })
     );
@@ -302,6 +327,7 @@ class App extends Homey.App {
     this.API_DATA.FLOWS = Object.values(
       await this._api.flow.getFlows().catch((e) => {
         console.log(e);
+        this.failedCalls.add("FLOWS");
         return {};
       })
     );
@@ -341,7 +367,23 @@ class App extends Homey.App {
       })
     );
 
+    this.API_DATA.SCHEDULES = await this.getSchedules();
+
     this.log(`[setApiData] Setting API_DATA - data length:`, Object.keys(this.API_DATA).length);
+  }
+
+  // homey-api has no manager for schedules (yet), so call the endpoint directly.
+  // Returns null when the schedules are unknown.
+  async getSchedules() {
+    try {
+      const schedules = Object.values((await this._api.call({ method: "GET", path: "/api/manager/schedules/schedule" })) || {});
+      this.lastSchedules = schedules;
+      return schedules;
+    } catch (error) {
+      // Homeys without support for schedules end up here as well
+      this.log(`[getSchedules] - Schedules not available: `, error.message);
+      return null;
+    }
   }
 
   async clearAPIData() {
@@ -363,10 +405,17 @@ class App extends Homey.App {
 
         await this.setApiData();
         await this.setFolders();
-        await this.findFlows("BROKEN");
-        await this.findFlows("BROKEN_DISABLED");
-        await this.findFlows("DISABLED");
-        await this.findFlows("UNUSED_FLOWS");
+
+        if (this.failedCalls.has("FLOWS")) {
+          this.log(`[findFlowDefects] - Flows could not be loaded, skipping flow checks`);
+        } else {
+          await this.findFlows("BROKEN");
+          await this.findFlows("BROKEN_DISABLED");
+          await this.findFlows("DISABLED");
+          await this.findFlows("UNUSED_FLOWS");
+        }
+
+        await this.findBrokenSchedules("BROKEN_SCHEDULES");
 
         if (!this._isRunning && !initial && (force || this.interval % (appSettings.INTERVAL_FLOWS * 10) === 0)) {
           this.log(`[findFlowDefects] BROKEN_VARIABLE - this.interval: ${this.interval} | force: ${force}`);
@@ -387,6 +436,11 @@ class App extends Homey.App {
   }
 
   async logicChecks() {
+    if (this.failedCalls.has("FLOWS") || this.failedCalls.has("FLOWTOKENS")) {
+      this.log(`[logicChecks] - Flows or tokens could not be loaded, skipping logic checks`);
+      return;
+    }
+
     this._isRunning = true;
     await this.findLogic("BROKEN_VARIABLE");
     await this.findUnusedLogic("UNUSED_LOGIC");
@@ -402,62 +456,13 @@ class App extends Homey.App {
       this.log(`[findFlows] ${key} - FlowArray: `, flowArray);
       let flows = [];
 
-      if (key === "BROKEN" && this._hp23 && HP23_CHECK) {
-        const f = this.API_DATA.FLOWS;
-        const af = this.API_DATA.ADVANCED_FLOWS;
+      if (key === "BROKEN" || key === "BROKEN_DISABLED") {
+        const enabled = key === "BROKEN";
+        const candidates = [...this.API_DATA.FLOWS, ...this.API_DATA.ADVANCED_FLOWS].filter((flow) => !!flow.enabled === enabled);
 
-        const broken = [];
-
-        // Regular flows
-        for (const flow of f) {
-          const isBroken = await flow.isBroken().catch(() => null);
-          if (isBroken && flow.enabled) {
-            broken.push(flow);
-          }
+        for (const flow of candidates) {
+          if (await this.isFlowBroken(flow, flowArray)) flows.push(flow);
         }
-
-        // Advanced flows
-        for (const aflow of af) {
-          const isBroken = await aflow.isBroken().catch(() => null);
-          if (isBroken && aflow.enabled) {
-            broken.push(aflow);
-          }
-        }
-
-        flows = broken;
-      } else if (key === "BROKEN" && (!this._hp23 || !HP23_CHECK)) {
-        const f = this.API_DATA.FLOWS.filter((flow) => flow.broken && flow.enabled);
-        const af = this.API_DATA.ADVANCED_FLOWS.filter((aflow) => aflow.broken && flow.enabled);
-
-        flows = [...f, ...af];
-      } else if (key === "BROKEN_DISABLED" && this._hp23 && HP23_CHECK) {
-        const f = this.API_DATA.FLOWS;
-        const af = this.API_DATA.ADVANCED_FLOWS;
-
-        const broken = [];
-
-        // Regular flows
-        for (const flow of f) {
-          const isBroken = await flow.isBroken().catch(() => null);
-          if (isBroken && !flow.enabled) {
-            broken.push(flow);
-          }
-        }
-
-        // Advanced flows
-        for (const aflow of af) {
-          const isBroken = await aflow.isBroken().catch(() => null);
-          if (isBroken && !aflow.enabled) {
-            broken.push(aflow);
-          }
-        }
-
-        flows = broken;
-      } else if (key === "BROKEN_DISABLED" && (!this._hp23 || !HP23_CHECK)) {
-        const f = this.API_DATA.FLOWS.filter((flow) => flow.broken && !aflow.enabled);
-        const af = this.API_DATA.ADVANCED_FLOWS.filter((aflow) => aflow.broken && !aflow.enabled);
-
-        flows = [...f, ...af];
       } else if (key === "DISABLED") {
         const f = this.API_DATA.FLOWS.filter((flow) => !flow.enabled);
         const af = this.API_DATA.ADVANCED_FLOWS.filter((aflow) => !aflow.enabled);
@@ -500,6 +505,67 @@ class App extends Homey.App {
     } catch (error) {
       this.error("[findFlows]", error);
     }
+  }
+
+  async isFlowBroken(flow, previousFlows) {
+    if (!this._hp23 || !HP23_CHECK) return !!flow.broken;
+
+    try {
+      return await flow.isBroken();
+    } catch (error) {
+      // The check itself failed, so keep the previous result instead of guessing
+      this.log(`[isFlowBroken] - Could not check "${flow.name}": `, error.message);
+      return previousFlows.some((f) => f.id === flow.id);
+    }
+  }
+
+  async findBrokenSchedules(key) {
+    try {
+      const appSettings = (await this.homey.settings.get(_settingsKey)) || {};
+      const scheduleArray = appSettings[key] || [];
+      let brokenSchedules = [];
+
+      if (appSettings[`CHECK_${key}`]) {
+        if (!this.API_DATA.SCHEDULES) return;
+
+        const schedules = this.API_DATA.SCHEDULES.filter((s) => !appSettings.FILTERED_FOLDERS.includes(s.folder));
+        const existing = await this.getExistingItems(schedules);
+
+        brokenSchedules = schedules
+          .map((s) => {
+            const folder = appSettings.FOLDERS.find((t) => t.id === s.folder);
+            return { name: getScheduleName(s), id: s.id, folder: folder ? folder.name : null, logicMessage: getScheduleDefect(s, existing) };
+          })
+          .filter((s) => s.logicMessage);
+      }
+
+      await this.updateSettings({ [key]: brokenSchedules });
+      await this[`token_${key}`].setValue(brokenSchedules.length);
+      await this.checkFlowDiff(key, brokenSchedules, scheduleArray, false, "Schedule");
+    } catch (error) {
+      // Includes failed API calls: keep the previous result
+      this.error("[findBrokenSchedules]", error);
+    }
+  }
+
+  // Get the IDs that exist on this Homey, only for the types that are used in the schedules
+  async getExistingItems(schedules) {
+    const loaders = {
+      device: () => this._api.devices.getDevices(),
+      variable: () => this._api.logic.getVariables(),
+      user: () => this._api.users.getUsers(),
+      mood: () => this._api.moods.getMoods(),
+      zone: () => this._api.zones.getZones()
+    };
+
+    const types = new Set(schedules.flatMap((s) => getScheduleReferences(s).map((r) => r.type)));
+    const existing = {};
+
+    for (const type of types) {
+      if (loaders[type]) existing[type] = new Set(Object.values(await loaders[type]()).map((item) => item.id));
+    }
+
+    return existing;
   }
 
   async findLogic(key) {
@@ -784,7 +850,8 @@ class App extends Homey.App {
       const appSettings = (await this.homey.settings.get(_settingsKey)) || {};
       const logicArray = appSettings[key];
       const homeyVariables = this.API_DATA.VARIABLES;
-      const logicVariables = this.LOGIC_VARIABLES;
+      const scheduleVariables = (this.lastSchedules || []).flatMap((s) => getScheduleReferences(s).filter((r) => r.type === "variable")).map((r) => `homey:manager:logic|${r.id}`);
+      const logicVariables = [...this.LOGIC_VARIABLES, ...scheduleVariables];
 
       this.log(`[findUnusedLogic] ${key} - logicArray: `, logicArray);
       let logic = homeyVariables.filter((r) => logicVariables.indexOf(`homey:manager:logic|${r.id}`) === -1);
@@ -843,7 +910,7 @@ class App extends Homey.App {
     }
   }
 
-  async checkFlowDiff(key, flows, flowArray, logic = false) {
+  async checkFlowDiff(key, flows, flowArray, logic = false, type = "Flow") {
     try {
       const appSettings = (await this.homey.settings.get(_settingsKey)) || {};
       let flowDiff = flows.filter(({ id: id1 }) => !flowArray.some(({ id: id2 }) => id2 === id1));
@@ -855,13 +922,13 @@ class App extends Homey.App {
       if (flowDiff.length) {
         flowDiff.forEach(async (flow, index) => {
           const logicMessage = flow.logicMessage ? flow.logicMessage : false;
-          await this.setNotification(key, flow.name, flow.folder, logic ? "Variable" : "Flow", logicMessage);
+          await this.setNotification(key, flow.name, flow.folder, logic ? "Variable" : type, logicMessage);
 
           if (index < 10) {
             const folder = flow.folder ? flow.folder : "unknown";
             await this.homey.flow
               .getTriggerCard(`trigger_${key}`)
-              .trigger({ flow: flow.name, id: flow.id, type: key, folder })
+              .trigger(type === "Schedule" ? { schedule: flow.name, id: flow.id, folder, reason: logicMessage || "" } : { flow: flow.name, id: flow.id, type: key, folder })
               .catch(this.error)
               .then(this.log(`[flowDiff] ${key} - Triggered: "${flow.name} | ${flow.id}"`));
           }
@@ -881,7 +948,7 @@ class App extends Homey.App {
       } else if (flowDiffReverse.length && appSettings[`CHECK_FIXED`]) {
         flowDiffReverse.forEach(async (flow, index) => {
           if (index < 10) {
-            await this.setNotification("FIXED", flow.name, flow.folder, "Flow");
+            await this.setNotification("FIXED", flow.name, flow.folder, type);
 
             const folder = flow.folder ? flow.folder : "unknown";
             await this.homey.flow

@@ -146,6 +146,25 @@
             }
         },
         {
+          "id": "showBrokenSchedules",
+          "type": "checkbox",
+          "value": true,
+          "title": {
+            "en": "Show broken schedules",
+            "nl": "Toon defecte schema's",
+            "de": "Defekte Zeitpläne anzeigen",
+            "fr": "Afficher les plannings cassés",
+            "it": "Mostra programmazioni non funzionanti",
+            "sv": "Visa trasiga scheman",
+            "no": "Vis ødelagte tidsplaner",
+            "es": "Mostrar horarios rotos",
+            "da": "Vis ødelagte tidsplaner",
+            "ru": "Показать сломанные расписания",
+            "pl": "Pokaż zepsute harmonogramy",
+            "ko": "손상된 일정 표시"
+          }
+        },
+        {
             "id": "showUnusedFlows",
             "type": "checkbox",
             "value": true,

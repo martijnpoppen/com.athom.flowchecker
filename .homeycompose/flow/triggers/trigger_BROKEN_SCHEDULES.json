@@ -1,0 +1,51 @@
+{
+  "id": "trigger_BROKEN_SCHEDULES",
+  "title": {
+    "en": "A schedule is broken",
+    "nl": "Een schema is kapot gegaan",
+    "de": "Ein Zeitplan ist beschädigt",
+    "sv": "Ett schema är trasigt"
+  },
+  "tokens": [
+    {
+      "name": "schedule",
+      "type": "string",
+      "title": {
+        "en": "Schedule",
+        "nl": "Schema",
+        "de": "Zeitplan",
+        "sv": "Schema"
+      }
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "title": {
+        "en": "ID",
+        "nl": "ID",
+        "de": "ID",
+        "sv": "ID"
+      }
+    },
+    {
+      "name": "folder",
+      "type": "string",
+      "title": {
+        "en": "Folder",
+        "nl": "Folder",
+        "de": "Folder",
+        "sv": "Folder"
+      }
+    },
+    {
+      "name": "reason",
+      "type": "string",
+      "title": {
+        "en": "Reason",
+        "nl": "Reden",
+        "de": "Grund",
+        "sv": "Orsak"
+      }
+    }
+  ]
+}
