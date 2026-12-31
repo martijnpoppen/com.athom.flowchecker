@@ -50,6 +50,12 @@
                         </tr>
                         <tr><td>&nbsp;</td></tr>
                         <tr>
+                            <td data-i18n="settings.notifications.broken_schedules"></td>
+                            <td><sl-checkbox id="check_broken_schedules" value="" onclick="checkBoxToggles()"/></td>
+                            <td><sl-checkbox id="notification_broken_schedules" value="" /></td>
+                        </tr>
+                        <tr><td>&nbsp;</td></tr>
+                        <tr>
                             <td data-i18n="settings.notifications.unused_flows"></td>
                             <td><sl-checkbox id="check_unused_flows" value="" onclick="checkBoxToggles()"/></td>
                             <td><sl-checkbox id="notification_unused_flows" value="" /></td>
@@ -147,6 +153,14 @@
             <sl-card class="card">
                 <div slot="header" data-i18n="settings.flows.broken_variable"></div>
                 <div id="flows_broken_variable" width="100%">
+                </div>
+            </sl-card>
+
+            <br>
+            <br>
+            <sl-card class="card">
+                <div slot="header" data-i18n="settings.flows.broken_schedules"></div>
+                <div id="schedules_broken" width="100%">
                 </div>
             </sl-card>
 

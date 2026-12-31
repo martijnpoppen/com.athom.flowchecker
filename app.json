@@ -208,6 +208,57 @@
         ]
       },
       {
+        "id": "trigger_BROKEN_SCHEDULES",
+        "title": {
+          "en": "A schedule is broken",
+          "nl": "Een schema is kapot gegaan",
+          "de": "Ein Zeitplan ist beschädigt",
+          "sv": "Ett schema är trasigt"
+        },
+        "tokens": [
+          {
+            "name": "schedule",
+            "type": "string",
+            "title": {
+              "en": "Schedule",
+              "nl": "Schema",
+              "de": "Zeitplan",
+              "sv": "Schema"
+            }
+          },
+          {
+            "name": "id",
+            "type": "string",
+            "title": {
+              "en": "ID",
+              "nl": "ID",
+              "de": "ID",
+              "sv": "ID"
+            }
+          },
+          {
+            "name": "folder",
+            "type": "string",
+            "title": {
+              "en": "Folder",
+              "nl": "Folder",
+              "de": "Folder",
+              "sv": "Folder"
+            }
+          },
+          {
+            "name": "reason",
+            "type": "string",
+            "title": {
+              "en": "Reason",
+              "nl": "Reden",
+              "de": "Grund",
+              "sv": "Orsak"
+            }
+          }
+        ]
+      },
+      {
         "id": "trigger_BROKEN_VARIABLE",
         "title": {
           "en": "A flow has a broken variable",
@@ -494,6 +545,15 @@
         }
       },
       {
+        "id": "condition_BROKEN_SCHEDULES",
+        "title": {
+          "en": "There !{{are|aren't}} broken schedules",
+          "nl": "Er !{{zijn|zijn geen}} kapotte schema's",
+          "de": "Beschädigte Zeitpläne !{{sind|sind nicht}} vorhanden",
+          "sv": "Det !{{finns|finns inga}} trasiga scheman"
+        }
+      },
+      {
         "id": "condition_BROKEN_VARIABLE",
         "title": {
           "en": "There !{{are|aren't}} flows with broken variables",
@@ -735,6 +795,25 @@
             "ru": "Показать сломанные переменные",
             "pl": "Pokaż zepsute zmienne",
             "ko": "고장난 변수 표시"
+          }
+        },
+        {
+          "id": "showBrokenSchedules",
+          "type": "checkbox",
+          "value": true,
+          "title": {
+            "en": "Show broken schedules",
+            "nl": "Toon defecte schema's",
+            "de": "Defekte Zeitpläne anzeigen",
+            "fr": "Afficher les plannings cassés",
+            "it": "Mostra programmazioni non funzionanti",
+            "sv": "Visa trasiga scheman",
+            "no": "Vis ødelagte tidsplaner",
+            "es": "Mostrar horarios rotos",
+            "da": "Vis ødelagte tidsplaner",
+            "ru": "Показать сломанные расписания",
+            "pl": "Pokaż zepsute harmonogramy",
+            "ko": "손상된 일정 표시"
           }
         },
         {

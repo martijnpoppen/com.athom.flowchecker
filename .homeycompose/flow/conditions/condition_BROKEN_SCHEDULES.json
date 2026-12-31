@@ -1,0 +1,9 @@
+{
+  "id": "condition_BROKEN_SCHEDULES",
+  "title": {
+    "en": "There !{{are|aren't}} broken schedules",
+    "nl": "Er !{{zijn|zijn geen}} kapotte schema's",
+    "de": "Beschädigte Zeitpläne !{{sind|sind nicht}} vorhanden",
+    "sv": "Det !{{finns|finns inga}} trasiga scheman"
+  }
+}

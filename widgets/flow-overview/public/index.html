@@ -64,6 +64,11 @@
                         show: widgetSettings.showBrokenVariables
                     },
                     {
+                        name: Homey.__("settings.flows.broken_schedules"),
+                        amount: getAppSettingLength(appSettings, "BROKEN_SCHEDULES"),
+                        show: widgetSettings.showBrokenSchedules
+                    },
+                    {
                         name: Homey.__("settings.flows.unused_flows"),
                         amount: getAppSettingLength(appSettings, "UNUSED_FLOWS"),
                         show: widgetSettings.showUnusedFlows

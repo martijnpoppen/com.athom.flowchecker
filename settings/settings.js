@@ -71,6 +71,8 @@ function initializeSettings(err, data) {
     document.getElementById("check_disabled").checked = data["CHECK_DISABLED"];
     document.getElementById("notification_broken_variable").checked = data["NOTIFICATION_BROKEN_VARIABLE"];
     document.getElementById("check_broken_variable").checked = data["CHECK_BROKEN_VARIABLE"];
+    document.getElementById("notification_broken_schedules").checked = data["NOTIFICATION_BROKEN_SCHEDULES"];
+    document.getElementById("check_broken_schedules").checked = data["CHECK_BROKEN_SCHEDULES"];
     document.getElementById("notification_unused_flows").checked = data["NOTIFICATION_UNUSED_FLOWS"];
     document.getElementById("check_unused_flows").checked = data["CHECK_UNUSED_FLOWS"];
     document.getElementById("notification_unused_logic").checked = data["NOTIFICATION_UNUSED_LOGIC"];
@@ -85,6 +87,7 @@ function initializeSettings(err, data) {
                                                            <tr><td>${Homey.__("settings.flows.broken_disabled")}</td><td>${data["BROKEN_DISABLED"].length}</td></tr>
                                                            <tr><td>${Homey.__("settings.flows.disabled")}</td><td>${data["DISABLED"].length}</td></tr>
                                                            <tr><td>${Homey.__("settings.flows.broken_variable")}</td><td>${data["BROKEN_VARIABLE"].length}</td></tr>
+                                                           <tr><td>${Homey.__("settings.flows.broken_schedules")}</td><td>${(data["BROKEN_SCHEDULES"] || []).length}</td></tr>
                                                            <tr><td>${Homey.__("settings.flows.unused_flows")}</td><td>${data["UNUSED_FLOWS"].length}</td></tr>
                                                            <tr><td>${Homey.__("settings.flows.unused_logic")}</td><td>${data["UNUSED_LOGIC"].length}</td></tr>
                                                            <tr><td>&nbsp;</td><td>&nbsp;</td></tr>
@@ -106,6 +109,7 @@ function initializeSettings(err, data) {
     if (data["BROKEN_DISABLED"]) document.getElementById("flows_broken_disabled").innerHTML = flowMapper(data, data["BROKEN_DISABLED"]);
     if (data["DISABLED"]) document.getElementById("flows_disabled").innerHTML = flowMapper(data, data["DISABLED"]);
     if (data["BROKEN_VARIABLE"]) document.getElementById("flows_broken_variable").innerHTML = flowMapper(data, data["BROKEN_VARIABLE"]);
+    if (data["BROKEN_SCHEDULES"]) document.getElementById("schedules_broken").innerHTML = scheduleMapper(data, data["BROKEN_SCHEDULES"]);
     if (data["UNUSED_FLOWS"]) document.getElementById("flows_unused").innerHTML = flowMapper(data, data["UNUSED_FLOWS"]);
     if (data["UNUSED_LOGIC"]) document.getElementById("logic_unused").innerHTML = logicMapper(data, data["UNUSED_LOGIC"]);
     if (data["FOLDERS"]) document.getElementById("filtered_folders").innerHTML = filterMapper(data, data["FOLDERS"]);
@@ -141,6 +145,7 @@ function checkBoxToggles() {
   enableDisable(document.getElementById("check_broken_disabled"), "notification_broken_disabled");
   enableDisable(document.getElementById("check_disabled"), "notification_disabled");
   enableDisable(document.getElementById("check_broken_variable"), "notification_broken_variable");
+  enableDisable(document.getElementById("check_broken_schedules"), "notification_broken_schedules");
   enableDisable(document.getElementById("check_unused_flows"), "notification_unused_flows");
   enableDisable(document.getElementById("check_unused_logic"), "notification_unused_logic");
   enableDisable(document.getElementById("check_fixed"), "notification_fixed");
@@ -171,6 +176,20 @@ function flowMapper(data, flows) {
   }
 
   return html;
+}
+
+function scheduleMapper(data, schedules) {
+  if (schedules.length === 0) {
+    return `<div class="row"><span class="flow-map">${Homey.__("settings.general.none")}</span></div>`;
+  }
+
+  return schedules
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map((s) => {
+      const url = `https://my.homey.app/homeys/${data["HOMEY_ID"]}/automations/schedules/${encodeURIComponent(s.id)}`;
+      return `<div class="row"><span class="flow-map"><a href='${url}' target='_top'>${escapeHtml(s.name, "schedulelink", s)}</a> (${escapeHtml(s.logicMessage, "schedulereason", s)})</span></div>`;
+    })
+    .join("");
 }
 
 function logicMapper(data, flows) {
@@ -291,6 +310,8 @@ function initSave() {
       CHECK_DISABLED: document.getElementById("check_disabled").checked,
       NOTIFICATION_BROKEN_VARIABLE: document.getElementById("notification_broken_variable").checked,
       CHECK_BROKEN_VARIABLE: document.getElementById("check_broken_variable").checked,
+      NOTIFICATION_BROKEN_SCHEDULES: document.getElementById("notification_broken_schedules").checked,
+      CHECK_BROKEN_SCHEDULES: document.getElementById("check_broken_schedules").checked,
       NOTIFICATION_UNUSED_FLOWS: document.getElementById("notification_unused_flows").checked,
       CHECK_UNUSED_FLOWS: document.getElementById("check_unused_flows").checked,
       NOTIFICATION_UNUSED_LOGIC: document.getElementById("notification_unused_logic").checked,
@@ -305,6 +326,7 @@ function initSave() {
       BROKEN_DISABLED: window._settings["BROKEN_DISABLED"],
       DISABLED: window._settings["DISABLED"],
       BROKEN_VARIABLE: window._settings["BROKEN_VARIABLE"],
+      BROKEN_SCHEDULES: window._settings["BROKEN_SCHEDULES"] || [],
       UNUSED_FLOWS: window._settings["UNUSED_FLOWS"],
       UNUSED_LOGIC: window._settings["UNUSED_LOGIC"],
       INTERVAL_FLOWS: document.getElementById("interval_flows").value,
@@ -355,6 +377,7 @@ function initClear() {
           "flows_broken_disabled",
           "flows_disabled",
           "flows_broken_variable",
+          "schedules_broken",
           "flows_unused",
           "logic_unused",
           "filtered_folders",
@@ -370,6 +393,7 @@ function initClear() {
         document.getElementById("notification_broken_disabled").checked = true;
         document.getElementById("notification_disabled").checked = false;
         document.getElementById("notification_broken_variable").checked = true;
+        document.getElementById("notification_broken_schedules").checked = true;
         document.getElementById("notification_unused_flows").checked = false;
         document.getElementById("notification_unused_logic").checked = false;
         document.getElementById("notification_fixed").checked = false;
@@ -378,6 +402,7 @@ function initClear() {
         document.getElementById("check_broken_disabled").checked = true;
         document.getElementById("check_disabled").checked = true;
         document.getElementById("check_broken_variable").checked = true;
+        document.getElementById("check_broken_schedules").checked = true;
         document.getElementById("check_unused_flows").checked = true;
         document.getElementById("check_unused_logic").checked = true;
         document.getElementById("check_fixed").checked = true;
@@ -396,6 +421,8 @@ function initClear() {
           CHECK_DISABLED: true,
           NOTIFICATION_BROKEN_VARIABLE: true,
           CHECK_BROKEN_VARIABLE: true,
+          NOTIFICATION_BROKEN_SCHEDULES: true,
+          CHECK_BROKEN_SCHEDULES: true,
           NOTIFICATION_UNUSED_FLOWS: false,
           CHECK_UNUSED_FLOWS: true,
           NOTIFICATION_UNUSED_LOGIC: false,
@@ -410,6 +437,7 @@ function initClear() {
           BROKEN_DISABLED: [],
           DISABLED: [],
           BROKEN_VARIABLE: [],
+          BROKEN_SCHEDULES: [],
           UNUSED_FLOWS: [],
           UNUSED_LOGIC: [],
           INTERVAL_FLOWS: 5,
