@@ -1,49 +1,35 @@
 {
   "settings": {
     "menu": {
-      "settings": "Settings",
-      "flows": "Flows",
       "overview": "Overview",
-      "filters": "Filters",
-      "variable_per_flow": "Flows with Variables",
-      "logic_flow_map": "Logic in Flows"
+      "results": "Results",
+      "variables": "Variables",
+      "settings": "Settings"
     },
-    "notifications": {
-      "title": "Settings",
-      "setting": "Setting",
-      "enable_check": "Check",
-      "enable_notification": "Notification",
-      "broken": "Broken enabled flows",
-      "broken_disabled": "Broken disabled flows",
-      "disabled": "Disabled flows",
-      "broken_variable": "Flows with broken variable",
-      "broken_schedules": "Broken schedules",
-      "unused_flows": "Unused flows",
-      "unused_logic": "Unused logic variables",
-      "fixed": "Flow is fixed",
-      "fixed_logic": "Variable is fixed"
+    "checks": {
+      "title": "Checks",
+      "description": "Choose what is checked, and when you get a notification on your timeline.",
+      "check": "Check",
+      "notification": "Notification",
+      "off": "Off",
+      "fixed": "A flow is fixed",
+      "fixed_logic": "A variable is fixed"
     },
     "interval": {
-      "title": "Interval settings",
-      "interval_enabled": "Automatic flows check",
-      "check_on_startup": "Run Flow check on start of app.",
-      "interval_flows": "flow interval (minutes)",
-      "interval_variables": "variable interval (minutes)"
+      "title": "Automatic check",
+      "interval_enabled": "Check automatically",
+      "interval_flows": "Check every (minutes)",
+      "hint": "Broken variables and unused logic variables are checked every __count__ minutes."
     },
     "general": {
-      "load_error": "Error loading settings.",
-      "title": "General settings",
-      "ctrl_click": "CTRL/CMD + Click to open flow",
-      "saving": "Saving...",
-      "saved": "Saved.",
-      "clear_and_saved": "Clear and saved.",
+      "load_error": "Could not load the settings.",
+      "unsaved": "You have unsaved changes",
+      "discard": "Discard",
       "save": "Save",
-      "default_settings": "Reset settings",
-      "none": "-- None --"
+      "saved": "Saved",
+      "none": "None"
     },
     "flows": {
-      "overview": "Overview",
-      "amount": "Amount",
       "broken": "Broken enabled flows",
       "broken_disabled": "Broken disabled flows",
       "disabled": "Disabled flows",
@@ -51,8 +37,7 @@
       "broken_schedules": "Broken schedules",
       "unused_flows": "Unused flows",
       "unused_flows_description": "Unused flows or flows with a 'This flow has started' trigger",
-      "unused_logic": "Unused logic variables",
-      "unused_logic_description": "Overview of unused logic variables"
+      "unused_logic": "Unused logic variables"
     },
     "all": {
       "flows": "All flows",
@@ -66,18 +51,27 @@
       "variables_screensavers": "-- Screensaver variables"
     },
     "filtered_folders": {
-      "title": "Folder Filters",
-      "description": "Selected folders are excluded during the check"
+      "title": "Excluded folders",
+      "description": "Flows in these folders are not checked.",
+      "empty": "The folders show up here after the first check."
     },
-    "logic_flow_map": {
-      "description": "Overview of where logic variables are used in flows",
-      "list_string": "Logic flow map (string)",
-      "list_number": "Logic flow map (number)",
-      "list_boolean": "Logic flow map (boolean)"
+    "variables": {
+      "per_variable": "Per variable",
+      "per_flow": "Per flow",
+      "search": "Search for a variable or flow",
+      "no_results": "Nothing found",
+      "empty": "The variables show up here after the first variable check.",
+      "open_flow": "Open flow",
+      "flows_one": "1 flow",
+      "flows_other": "__count__ flows",
+      "variables_one": "1 variable",
+      "variables_other": "__count__ variables"
     },
-    "variable_per_flow": {
-      "title": "Flows with Variables",
-      "description": "Overview of Logic variables used per flow"
+    "reset": {
+      "title": "Reset settings",
+      "description": "Sets everything back to default and clears the results.",
+      "confirm": "Are you sure you want to reset all settings and clear the results?",
+      "done": "The settings are reset"
     }
   },
   "widgets": {

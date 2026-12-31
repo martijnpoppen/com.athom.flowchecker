@@ -137,7 +137,11 @@ class App extends Homey.App {
           );
         }
 
-         if (appSettings.CHECK_ON_STARTUP === true) {
+        if (typeof appSettings.INTERVAL_FLOWS === "string") {
+          await this.updateSettings({ INTERVAL_FLOWS: Number(appSettings.INTERVAL_FLOWS) }, false);
+        }
+
+        if (appSettings.CHECK_ON_STARTUP === true) {
           await this.updateSettings(
             {
               CHECK_ON_STARTUP: false
@@ -207,12 +211,18 @@ class App extends Homey.App {
         ...newSettings
       };
 
+      // The settings page used to save it as text, which breaks counting up the interval
+      if (updatedSettings.INTERVAL_FLOWS) updatedSettings.INTERVAL_FLOWS = Number(updatedSettings.INTERVAL_FLOWS) || 5;
+
       await this.homey.settings.set(_settingsKey, updatedSettings);
 
-      if (checkInterval && oldSettings && oldSettings.INTERVAL_FLOWS && newSettings.INTERVAL_ENABLED && newSettings.INTERVAL_FLOWS) {
-        this.log("[updateSettings] - Comparing intervals", newSettings.INTERVAL_FLOWS, oldSettings.INTERVAL_FLOWS);
-        if (newSettings.INTERVAL_FLOWS !== oldSettings.INTERVAL_FLOWS) {
-          this.setFindFlowsInterval(true, newSettings.INTERVAL_FLOWS);
+      if (checkInterval && oldSettings.INTERVAL_FLOWS) {
+        const { INTERVAL_ENABLED, INTERVAL_FLOWS } = updatedSettings;
+
+        if (INTERVAL_ENABLED !== oldSettings.INTERVAL_ENABLED || INTERVAL_FLOWS !== oldSettings.INTERVAL_FLOWS) {
+          this.log("[updateSettings] - Interval changed", INTERVAL_ENABLED, INTERVAL_FLOWS);
+          this.homey.clearInterval(this.onPollInterval);
+          if (INTERVAL_ENABLED) this.setFindFlowsInterval(true, INTERVAL_FLOWS);
         }
       }
 
@@ -297,6 +307,7 @@ class App extends Homey.App {
       this.homey.clearInterval(this.onPollInterval);
     }
 
+    this.interval = 0;
     this.log(`[onPollInterval]`, interval, REFRESH_INTERVAL);
     this.onPollInterval = this.homey.setInterval(this.findFlowDefects.bind(this), REFRESH_INTERVAL);
   }
@@ -439,10 +450,15 @@ class App extends Homey.App {
         this.finishCheck();
       }
 
-      if (initial && appSettings.INTERVAL_ENABLED) {
-        this.log(`[findFlowDefects] - Setting interval on init`);
+      if (initial) {
         await sleep(9000);
-        await this.setFindFlowsInterval(false, appSettings.INTERVAL_FLOWS);
+        // Can be changed in the meantime
+        const { INTERVAL_ENABLED, INTERVAL_FLOWS } = this.homey.settings.get(_settingsKey) || {};
+
+        if (INTERVAL_ENABLED) {
+          this.log(`[findFlowDefects] - Setting interval on init`);
+          await this.setFindFlowsInterval(true, INTERVAL_FLOWS);
+        }
       }
 
       if (!force) this.interval = this.interval + appSettings.INTERVAL_FLOWS;

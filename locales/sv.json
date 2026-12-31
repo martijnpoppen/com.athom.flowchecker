@@ -1,48 +1,35 @@
 {
   "settings": {
     "menu": {
-      "settings": "Inställningar",
-      "flows": "Flows",
       "overview": "Översikt",
-      "filters": "Filter",
-      "variable_per_flow": "Flows med Variabler",
-      "logic_flow_map": "Logik i Flows"
+      "results": "Resultat",
+      "variables": "Variabler",
+      "settings": "Inställningar"
     },
-    "notifications": {
-      "title": "Inställningar",
-      "setting": "Inställning",
-      "enable_check": "Kontroll",
-      "enable_notification": "Meddelande",
-      "broken": "Trasiga aktiverade flows",
-      "broken_disabled": "Trasiga inaktiverade flows",
-      "disabled": "Inaktiva flows",
-      "broken_variable": "Flows med trasiga variabler",
-      "broken_schedules": "Trasiga scheman",
-      "unused_flows": "Oanvända flows",
-      "unused_logic": "Oanvända logiska variabler",
-      "fixed": "Flow är fixat",
-      "fixed_logic": "Variabel är reparerad"
+    "checks": {
+      "title": "Kontroller",
+      "description": "Välj vad som kontrolleras och när du får en avisering på din tidslinje.",
+      "check": "Kontroll",
+      "notification": "Avisering",
+      "off": "Av",
+      "fixed": "Ett flow är fixat",
+      "fixed_logic": "En variabel är fixad"
     },
     "interval": {
-      "title": "Intervallinställningar",
-      "interval_enabled": "Automatisk flow-kontroll",
-      "check_on_startup": "Kör flow-kontroll när appen startar.",
-      "interval_flows": "Flow-intervall (minuter)",
-      "interval_variables": "Variabel-intervall (minuter)"
+      "title": "Automatisk kontroll",
+      "interval_enabled": "Kontrollera automatiskt",
+      "interval_flows": "Kontrollera var (minuter)",
+      "hint": "Trasiga variabler och oanvända logiska variabler kontrolleras var __count__:e minut."
     },
     "general": {
-      "title": "Allmänna inställningar",
-      "ctrl_click": "CTRL/CMD + Klicka för att öppna flow",
-      "saving": "Sparar...",
-      "saved": "Sparad.",
-      "clear_and_saved": "Rensat och sparat.",
+      "load_error": "Inställningarna kunde inte laddas.",
+      "unsaved": "Du har osparade ändringar",
+      "discard": "Ångra",
       "save": "Spara",
-      "default_settings": "Återställ inställningar",
-      "none": "-- Ingen --"
+      "saved": "Sparat",
+      "none": "Inga"
     },
     "flows": {
-      "overview": "Översikt",
-      "amount": "Antal",
       "broken": "Trasiga aktiverade flows",
       "broken_disabled": "Trasiga inaktiverade flows",
       "disabled": "Inaktiva flows",
@@ -50,8 +37,7 @@
       "broken_schedules": "Trasiga scheman",
       "unused_flows": "Oanvända flows",
       "unused_flows_description": "Oanvända flows eller flows med utlösaren 'Detta flow har startat'",
-      "unused_logic": "Oanvända logiska variabler",
-      "unused_logic_description": "Översikt över oanvända logiska variabler"
+      "unused_logic": "Oanvända logiska variabler"
     },
     "all": {
       "flows": "Alla flows",
@@ -65,18 +51,27 @@
       "variables_screensavers": "-- Screensaver-variabler"
     },
     "filtered_folders": {
-      "title": "Mappfilter",
-      "description": "Valda mappar exkluderas vid kontrollen"
+      "title": "Undantagna mappar",
+      "description": "Flows i dessa mappar kontrolleras inte.",
+      "empty": "Mapparna visas här efter den första kontrollen."
     },
-    "logic_flow_map": {
-      "description": "Översikt över var logiska variabler används i flows",
-      "list_string": "Logisk flow-karta (sträng)",
-      "list_number": "Logisk flow-karta (nummer)",
-      "list_boolean": "Logisk flow-karta (boolean)"
+    "variables": {
+      "per_variable": "Per variabel",
+      "per_flow": "Per flow",
+      "search": "Sök efter en variabel eller ett flow",
+      "no_results": "Inget hittades",
+      "empty": "Variablerna visas här efter den första variabelkontrollen.",
+      "open_flow": "Öppna flow",
+      "flows_one": "1 flow",
+      "flows_other": "__count__ flows",
+      "variables_one": "1 variabel",
+      "variables_other": "__count__ variabler"
     },
-    "variable_per_flow": {
-      "title": "Flows med Variabler",
-      "description": "Översikt över logiska variabler som används per flow"
+    "reset": {
+      "title": "Återställ inställningar",
+      "description": "Återställer allt till standard och rensar resultaten.",
+      "confirm": "Är du säker på att du vill återställa alla inställningar och rensa resultaten?",
+      "done": "Inställningarna är återställda"
     }
   },
   "widgets": {

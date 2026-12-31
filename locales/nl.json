@@ -1,48 +1,35 @@
 {
   "settings": {
     "menu": {
-      "settings": "Instellingen",
-      "flows": "Flows",
       "overview": "Overzicht",
-      "filters": "Filters",
-      "variable_per_flow": "Flows met Variabelen",
-      "logic_flow_map": "Logica in Flows"
+      "results": "Resultaten",
+      "variables": "Variabelen",
+      "settings": "Instellingen"
     },
-     "notifications": {
-      "title": "Instellingen",
-      "setting": "Instelling",
-      "enable_check": "Check",
-      "enable_notification": "Melding",
-      "broken": "Kapotte ingeschakelde flows",
-      "broken_disabled": "Kapotte uitgeschakelde flows",
-      "disabled": "Uitgeschakelde flows",
-      "broken_variable": "flows met kapotte variabele",
-      "broken_schedules": "Kapotte schema's",
-      "unused_flows": "ongebruikte flows",
-      "unused_logic": "ongebruikte logic variabelen",
-      "fixed": "flow is gerepareerd",
-      "fixed_logic": "variabele is gerepareerd"
+    "checks": {
+      "title": "Controles",
+      "description": "Kies wat er wordt gecheckt, en wanneer je een melding op je tijdlijn krijgt.",
+      "check": "Check",
+      "notification": "Melding",
+      "off": "Uit",
+      "fixed": "Een flow is gerepareerd",
+      "fixed_logic": "Een variabele is gerepareerd"
     },
     "interval": {
-      "title": "Interval instellingen",
-      "interval_enabled": "Automatisch flows checken",
-      "check_on_startup": "Draai Flow check na opstarten van de app.",
-      "interval_flows": "Flow interval (minuten)",
-      "interval_variables": "Variabele interval (minuten)"
+      "title": "Automatisch checken",
+      "interval_enabled": "Automatisch checken",
+      "interval_flows": "Check elke (minuten)",
+      "hint": "Kapotte variabelen en ongebruikte logic variabelen worden elke __count__ minuten gecheckt."
     },
     "general": {
-      "title": "Algemene instellingen",
-      "ctrl_click": "CTRL/CMD + Klik om flow te openen",
-      "saving": "Opslaan...",
-      "saved": "Opgeslagen.",
-      "clear_and_saved": "Gecleared en opgeslagen.",
+      "load_error": "De instellingen konden niet worden geladen.",
+      "unsaved": "Je hebt niet-opgeslagen wijzigingen",
+      "discard": "Annuleren",
       "save": "Opslaan",
-      "default_settings": "Instellingen resetten",
-      "none": "-- Geen --"
+      "saved": "Opgeslagen",
+      "none": "Geen"
     },
     "flows": {
-      "overview": "Overzicht",
-      "amount": "Aantal",
       "broken": "Kapotte ingeschakelde flows",
       "broken_disabled": "Kapotte uitgeschakelde flows",
       "disabled": "Uitgeschakelde flows",
@@ -50,8 +37,7 @@
       "broken_schedules": "Kapotte schema's",
       "unused_flows": "Ongebruikte flows",
       "unused_flows_description": "Ongebruikte flows of flows met een 'Deze flow is gestart' trigger",
-      "unused_logic": "Ongebruikte logic variabelen",
-      "unused_logic_description": "Overzicht van ongebruikte logic variabelen"
+      "unused_logic": "Ongebruikte logic variabelen"
     },
     "all": {
       "flows": "Alle flows",
@@ -65,18 +51,27 @@
       "variables_screensavers": "-- Screensaver variabelen"
     },
     "filtered_folders": {
-      "title": "Map Filters",
-      "description": "Geselecteerde mappen worden uitgesloten tijdens de check"
+      "title": "Uitgesloten mappen",
+      "description": "Flows in deze mappen worden niet gecheckt.",
+      "empty": "De mappen verschijnen hier na de eerste check."
     },
-    "logic_flow_map": {
-      "description": "Overzicht van waar logische variabelen worden gebruikt in flows",
-      "list_string": "Logische flow map (string)",
-      "list_number": "Logische flow map (nummer)",
-      "list_boolean": "Logische flow map (boolean)"
+    "variables": {
+      "per_variable": "Per variabele",
+      "per_flow": "Per flow",
+      "search": "Zoek een variabele of flow",
+      "no_results": "Niets gevonden",
+      "empty": "De variabelen verschijnen hier na de eerste variabelencheck.",
+      "open_flow": "Flow openen",
+      "flows_one": "1 flow",
+      "flows_other": "__count__ flows",
+      "variables_one": "1 variabele",
+      "variables_other": "__count__ variabelen"
     },
-    "variable_per_flow": {
-      "title": "Flows met Variabelen",
-      "description": "Overzicht van logische variabelen die per flow worden gebruikt"
+    "reset": {
+      "title": "Instellingen resetten",
+      "description": "Zet alles terug naar de standaard en wist de resultaten.",
+      "confirm": "Weet je zeker dat je alle instellingen wilt resetten en de resultaten wilt wissen?",
+      "done": "De instellingen zijn gereset"
     }
   },
   "widgets": {

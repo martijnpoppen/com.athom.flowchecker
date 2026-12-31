@@ -101,6 +101,10 @@
     "settings": {
       "method": "put",
       "path": "/settings/"
+    },
+    "check": {
+      "method": "put",
+      "path": "/check/"
     }
   },
   "flow": {
