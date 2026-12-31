@@ -183,6 +183,56 @@ button:disabled {
   padding-left: 16px;
 }
 
+/* Lower rows, for a widget with a lot of them */
+.compact {
+  gap: 2px;
+  padding: 6px 12px;
+}
+
+.compact .summary .badge {
+  width: 28px;
+  height: 28px;
+  font-size: 15px;
+}
+
+.compact .title {
+  font-size: 14px;
+  line-height: 17px;
+}
+
+.compact .sub {
+  font-size: 11px;
+  line-height: 14px;
+}
+
+.compact .list {
+  gap: 0;
+}
+
+.compact .item {
+  padding: 4px 2px;
+}
+
+.compact .item .badge {
+  width: 22px;
+  height: 22px;
+  font-size: 12px;
+}
+
+.compact .name {
+  font-size: 13px;
+  line-height: 18px;
+}
+
+.compact .stat {
+  padding: 4px 2px;
+  line-height: 18px;
+}
+
+.compact .stat.nested {
+  padding-left: 14px;
+}
+
 .action {
   flex: none;
   padding: 9px 14px;
