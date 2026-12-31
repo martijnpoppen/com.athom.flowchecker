@@ -535,5 +535,8 @@
   },
   "1.38.3": {
     "en": "FIX: Reset Settings button stuck on loading spinner"
+  },
+  "1.39.0": {
+    "en": "NEW: Check for broken schedules, with a Flow trigger and condition. NEW: Problems, Status, Check now and Cleanup widgets. NEW: New look for the Overview widget. FIX: Flows reported as broken when Homey responds too slowly. FIX: Logic variables used in a schedule reported as unused. FIX: Error in the broken flow check on Homey Pro (Early 2019)\""
   }
 }
