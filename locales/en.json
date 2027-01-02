@@ -59,6 +59,8 @@
     "variables": {
       "per_variable": "Per variable",
       "per_flow": "Per flow",
+      "excluded": "__count__ excluded",
+      "excluded_folder": "Excluded folder",
       "search": "Search for a variable or flow",
       "no_results": "Nothing found",
       "empty": "The variables show up here after the first variable check.",
@@ -92,6 +94,8 @@
     "broken_variable": "Broken variable",
     "disabled": "Disabled",
     "unused": "Unused",
+    "excluded_one": "Used in __count__ excluded flow",
+    "excluded_other": "Used in __count__ excluded flows",
     "check_title": "Flow check",
     "check_now": "Check now",
     "checking": "Checking...",

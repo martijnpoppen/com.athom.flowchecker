@@ -59,6 +59,8 @@
     "variables": {
       "per_variable": "Per variabele",
       "per_flow": "Per flow",
+      "excluded": "__count__ uitgesloten",
+      "excluded_folder": "Uitgesloten map",
       "search": "Zoek een variabele of flow",
       "no_results": "Niets gevonden",
       "empty": "De variabelen verschijnen hier na de eerste variabelencheck.",
@@ -92,6 +94,8 @@
     "broken_variable": "Kapotte variabele",
     "disabled": "Uitgeschakeld",
     "unused": "Ongebruikt",
+    "excluded_one": "Gebruikt in __count__ uitgesloten flow",
+    "excluded_other": "Gebruikt in __count__ uitgesloten flows",
     "check_title": "Flow check",
     "check_now": "Nu checken",
     "checking": "Bezig met checken...",

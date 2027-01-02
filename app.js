@@ -19,7 +19,6 @@ const FORCE_LOGGING = false;
 const FORCE_FLOW = false;
 const HP23_CHECK = true;
 const VARIABLES_PER_FLOW_CHECK = true;
-const MAX_FLOWS_FOR_STATS = 140;
 
 class App extends Homey.App {
   log() {
@@ -559,7 +558,7 @@ class App extends Homey.App {
     for (const key of WIDGET_KEYS) {
       // A flow can be listed more than once, e.g. with several broken variables
       const items = new Map((appSettings[key] || []).map((item) => [item.id, item]));
-      results[key] = [...items.values()].map(({ id, name, folder, advanced, logicMessage }) => ({ id, name, folder, advanced, reason: logicMessage }));
+      results[key] = [...items.values()].map(({ id, name, folder, advanced, logicMessage, excluded }) => ({ id, name, folder, advanced, reason: logicMessage, excluded: (excluded || []).length }));
     }
 
     const variables = appSettings.ALL_VARIABLES_OBJ || {};
@@ -891,7 +890,7 @@ class App extends Homey.App {
           screensavers: this.ALL_VARIABLES_OBJ ? this.ALL_VARIABLES_OBJ.screensavers + screensaverVariables.length : screensaverVariables.length
         };
 
-        if (variablesLength && VARIABLES_PER_FLOW_CHECK && variablesPerFlowTemp.length < MAX_FLOWS_FOR_STATS) {
+        if (variablesLength && VARIABLES_PER_FLOW_CHECK) {
           variablesPerFlowTemp.push({
             flow: { id: flow.id, name: flow.name, folder: flow.folder || "", advanced: "cards" in flow },
             logic: logicVariables,
@@ -964,7 +963,7 @@ class App extends Homey.App {
 
       await this.saveBrokenVariables(key, filteredFlows, new Set(flows.filter((flow) => !flow.enabled).map((flow) => flow.id)));
 
-      if (VARIABLES_PER_FLOW_CHECK && variablesPerFlowTemp.length) {
+      if (VARIABLES_PER_FLOW_CHECK) {
         await this.updateVariablesPerFlow(variablesPerFlowTemp);
       }
     } catch (error) {
@@ -1017,9 +1016,10 @@ class App extends Homey.App {
         }
       }
 
-      logic = logic.map((f) => ({ name: f.name, id: f.id, type: f.type, value: f.value }));
+      const excludedFlows = this.getExcludedFlows(appSettings.FILTERED_FOLDERS);
+      logic = logic.map((f) => ({ name: f.name, id: f.id, type: f.type, value: f.value, excluded: this.getFlowsWithVariable(excludedFlows, f.id) }));
 
-      if (logicArray.length !== logic.length && appSettings[`CHECK_${key}`]) {
+      if (appSettings[`CHECK_${key}`]) {
         await this.updateSettings({ [key]: [...new Set(logic)] });
         await this[`token_${key}`].setValue(logic.length);
         await this.checkFlowDiff(key, logic, logicArray, true);
@@ -1033,6 +1033,20 @@ class App extends Homey.App {
     } catch (error) {
       this.error("[findUnusedLogic]", error);
     }
+  }
+
+  // Flows in excluded folders, with the text to search for variables
+  getExcludedFlows(filteredFolders) {
+    return [...this.API_DATA.FLOWS, ...this.API_DATA.ADVANCED_FLOWS]
+      .filter((flow) => this.isFilteredFolder(flow.folder, filteredFolders))
+      .map((flow) => ({
+        flow: { id: flow.id, name: flow.name, advanced: "cards" in flow },
+        text: JSON.stringify(flow.cards || [flow.trigger, flow.conditions, flow.actions])
+      }));
+  }
+
+  getFlowsWithVariable(excludedFlows, variableId) {
+    return excludedFlows.filter(({ text }) => text.includes(variableId)).map(({ flow }) => flow);
   }
 
   async getHomeyScriptsCode() {
@@ -1131,27 +1145,29 @@ class App extends Homey.App {
   }
 
   async updateVariablesPerFlow(flowDataArray = []) {
-    const homeyLogicTokens = this.API_DATA.FLOWTOKENS.filter((t) => t.ownerUri === "homey:manager:logic");
-    const logicMappedToFlow = [];
-    let updatedVariablesPerFlow = [];
+    const { FILTERED_FOLDERS = [] } = this.homey.settings.get(_settingsKey) || {};
+    const excludedFlows = this.getExcludedFlows(FILTERED_FOLDERS);
+    const tokens = new Map(this.API_DATA.FLOWTOKENS.map((token) => [token.id, token]));
+    const flowsPerVariable = new Map();
 
     this.log(`[updateVariablesPerFlow] - flowDataArray length: ${flowDataArray.length}`);
 
-    for (const flowData of flowDataArray) {
-      const updatedVariables = await this.mapVariablesToFlow(flowData);
-      updatedVariablesPerFlow = [...updatedVariablesPerFlow, updatedVariables];
+    const updatedVariablesPerFlow = flowDataArray.map((flowData) => this.mapVariablesToFlow(flowData, tokens));
+
+    for (const { flow, logic } of updatedVariablesPerFlow) {
+      for (const { id } of logic) {
+        if (!flowsPerVariable.has(id)) flowsPerVariable.set(id, []);
+        flowsPerVariable.get(id).push({ id: flow.id, name: flow.name, advanced: flow.advanced });
+      }
     }
 
-    homeyLogicTokens.forEach((token) => {
-      const flowsUsingToken = [];
-      updatedVariablesPerFlow.forEach((f) => {
-        if (f.logic.some((l) => l.id === token.id)) {
-          flowsUsingToken.push({ id: f.flow.id, name: f.flow.name, advanced: f.flow.advanced });
-        }
-      });
-
-      logicMappedToFlow.push({ token: token.title, id: token.id, type: token.type, flows: flowsUsingToken });
-    });
+    const logicMappedToFlow = this.API_DATA.FLOWTOKENS.filter((token) => token.ownerUri === "homey:manager:logic").map((token) => ({
+      token: token.title,
+      id: token.id,
+      type: token.type,
+      flows: flowsPerVariable.get(token.id) || [],
+      excluded: this.getFlowsWithVariable(excludedFlows, token.id.split(":").pop())
+    }));
 
     await this.updateSettings({
       VARIABLES_PER_FLOW: updatedVariablesPerFlow.sort((a, b) => a.flow.name.localeCompare(b.flow.name)),
@@ -1159,13 +1175,14 @@ class App extends Homey.App {
     });
   }
 
-  async mapVariablesToFlow(flowData) {
+  // tokens: a Map with the Flow tokens by ID
+  mapVariablesToFlow(flowData, tokens) {
     const { flow, logic, device, app, bl, fu, screensavers } = flowData;
 
     const mappedLogic = logic
       .map((l) => {
         const tokenId = l.split("|")[1];
-        const token = this.API_DATA.FLOWTOKENS.find((t) => t.id === `homey:manager:logic:${tokenId}`);
+        const token = tokens.get(`homey:manager:logic:${tokenId}`);
         if (token && tokenId) {
           return { name: token.name || token.title, id: token.id, type: token.type };
         } else {
@@ -1176,7 +1193,7 @@ class App extends Homey.App {
 
     const mappedDevice = device
       .map((l) => {
-        const token = this.API_DATA.FLOWTOKENS.find((t) => t.id === l.replace("|", ":"));
+        const token = tokens.get(l.replace("|", ":"));
         if (token) {
           return { name: token.name || token.title, id: token.id, type: token.type };
         } else {
@@ -1228,8 +1245,8 @@ class App extends Homey.App {
       logic: mappedLogic.filter((v, i, a) => a.findIndex((t) => t.id === v.id) === i),
       device: mappedDevice.filter((v, i, a) => a.findIndex((t) => t.id === v.id) === i),
       app: mappedApp.filter((v, i, a) => a.findIndex((t) => t.id === v.id) === i),
-      bl: mappedBL.filter((v, i, a) => a.findIndex((t) => t.id === v.id) === i),
-      fu: mappedFU.filter((v, i, a) => a.findIndex((t) => t.id === v.id) === i),
+      bl: mappedBL.filter((v, i, a) => a.findIndex((t) => t.name === v.name) === i),
+      fu: mappedFU.filter((v, i, a) => a.findIndex((t) => t.name === v.name) === i),
       screensavers: mappedScreensavers.filter((v, i, a) => a.findIndex((t) => t.id === v.id) === i)
     };
 

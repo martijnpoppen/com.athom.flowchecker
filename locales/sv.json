@@ -59,6 +59,8 @@
     "variables": {
       "per_variable": "Per variabel",
       "per_flow": "Per flow",
+      "excluded": "__count__ undantagna",
+      "excluded_folder": "Undantagen mapp",
       "search": "Sök efter en variabel eller ett flow",
       "no_results": "Inget hittades",
       "empty": "Variablerna visas här efter den första variabelkontrollen.",
@@ -92,6 +94,8 @@
     "broken_variable": "Trasig variabel",
     "disabled": "Inaktiverat",
     "unused": "Oanvänt",
+    "excluded_one": "Används i __count__ undantaget flow",
+    "excluded_other": "Används i __count__ undantagna flows",
     "check_title": "Flow-kontroll",
     "check_now": "Kontrollera nu",
     "checking": "Kontrollerar...",

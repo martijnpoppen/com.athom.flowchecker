@@ -13,7 +13,7 @@ function createListWidget(Homey, { categories, icon, tone, title, empty }) {
   }
 
   // One row per flow, schedule or variable, also when it's in more than one category
-  function getRows(results, t) {
+  function getRows(results, t, counted) {
     const rows = new Map();
 
     for (const category of visible) {
@@ -25,6 +25,7 @@ function createListWidget(Homey, { categories, icon, tone, title, empty }) {
           .map((chip) => t(chip))
           .filter((text) => !chips.some((chip) => chip.text === text))
           .forEach((text) => chips.push({ text, tone: category.tone }));
+        if (item.excluded) chips.push({ text: counted("excluded", item.excluded), tone: "warn" });
         if (item.reason) chips.push({ text: item.reason, tone: category.chips.length ? "" : category.tone });
       }
     }
@@ -43,7 +44,7 @@ function createListWidget(Homey, { categories, icon, tone, title, empty }) {
   createWidget(Homey, {
     icon,
     render(data, { t, counted, setBadge, setSummary, getLastCheck }) {
-      const rows = getRows(data.results, t);
+      const rows = getRows(data.results, t, counted);
 
       if (rows.length) setSummary({ icon, tone, title: counted(title, rows.length), sub: getLastCheck() });
       else if (data.lastCheck) setSummary({ icon: "ok", tone: "ok", title: t(empty), sub: getLastCheck() });

@@ -243,6 +243,7 @@ function onHomeyReady(Homey) {
             add(who, "div", "", item.name);
 
             const chips = [...item.reasons.map((reason) => [reason, tone]), ...(item.folder ? [[item.folder]] : []), ...(key === "UNUSED_LOGIC" && item.type ? [[item.type]] : [])];
+            if (item.excluded && item.excluded.length) chips.unshift([counted("widgets.excluded", item.excluded.length), "warn"]);
             if (chips.length) {
               const chipList = add(who, "div", "fc-chips");
               chips.forEach(([text, chipTone]) => addChip(chipList, text, chipTone));
@@ -269,20 +270,31 @@ function onHomeyReady(Homey) {
         open: false,
         addSummary(summary) {
           setBadge(add(summary, "span", "fc-badge"), icon);
-          add(summary, "span", "fc-who fc-name", name);
-          chips.forEach((chip) => addChip(summary, chip));
+          const who = add(summary, "div", "fc-who");
+          add(who, "div", "fc-name", name);
+          const chipList = add(who, "div", "fc-chips");
+          chips.forEach((chip) => addChip(chipList, chip));
         },
         addContent
       });
     };
 
     if (variablesView === "variable") {
-      for (const { id, token, type, flows } of data.FLOW_LOGIC_MAP || []) {
-        if (!matches(token, ...flows.map((flow) => flow.name))) continue;
+      for (const { id, token, type, flows, excluded = [] } of data.FLOW_LOGIC_MAP || []) {
+        if (!matches(token, ...[...flows, ...excluded].map((flow) => flow.name))) continue;
 
-        addEntry(`variable:${id || token}`, "logic", token, [type, counted("settings.variables.flows", flows.length)], (content) => {
-          if (!flows.length) add(content, "div", "fc-row fc-stat", t("settings.general.none"));
+        const chips = [type, counted("settings.variables.flows", flows.length), ...(excluded.length ? [`+${t("settings.variables.excluded", { count: excluded.length })}`] : [])];
+
+        addEntry(`variable:${id || token}`, "logic", token, chips, (content) => {
+          if (!flows.length && !excluded.length) add(content, "div", "fc-row fc-stat", t("settings.general.none"));
           [...flows].sort((a, b) => a.name.localeCompare(b.name)).forEach((flow) => add(addLink(content, "flow", flow), "span", "fc-who", flow.name));
+          [...excluded]
+            .sort((a, b) => a.name.localeCompare(b.name))
+            .forEach((flow) => {
+              const who = add(addLink(content, "flow", flow), "div", "fc-who");
+              add(who, "div", "", flow.name);
+              addChip(add(who, "div", "fc-chips"), t("settings.variables.excluded_folder"));
+            });
         });
       }
     } else {
