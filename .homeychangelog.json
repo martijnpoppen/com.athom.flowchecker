@@ -550,5 +550,8 @@
   },
   "1.41.0": {
     "en": "NEW: Disabled flows with broken variables have their own category and Flow cards. UPDATE: The 'A flow has a broken variable' Flow cards are only for enabled flows now. UPDATE: Disabled flows don't count as a problem in the overview. FIX: Excluding a folder excludes its subfolders as well. FIX: Results are updated right after changing the checks or excluded folders"
+  },
+  "1.42.0": {
+    "en": "NEW: Size setting for the Overview widget. NEW: Unused variables show if they are used in flows in an excluded folder. FIX: The variables overview stopped after 140 flows. FIX: Variables in some Flow cards were missed. FIX: Only the first Better Logic or Flow Utilities variable of a flow was listed. FIX: The unused variables were not always updated"
   }
 }
